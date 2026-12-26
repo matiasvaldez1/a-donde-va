@@ -1,0 +1,31 @@
+name: revisar fuentes
+on:
+  schedule:
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - run: pip install -r requirements.txt
+      # el IPC suma un mes cada mes: solo importa cuando se agrega un año nuevo
+      - name: buscar cambios
+        run: |
+          { python -m pipeline.novedades || true; python -m pipeline.descargar --revisar || true; } > salida.txt 2>&1
+          cat salida.txt
+          grep -vE '^(sin planillas nuevas|cambió: ipc|[0-9]+ fuentes con cambios)$' salida.txt > cambios.txt || true
+      - name: avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s cambios.txt ] || exit 0
+          titulo="Cambios en las fuentes oficiales"
+          abierto=$(gh issue list --state open --search "$titulo in:title" --json number -q '.[0].number')
+          if [ -n "$abierto" ]; then gh issue comment "$abierto" --body-file cambios.txt
+          else gh issue create --title "$titulo" --body-file cambios.txt; fi

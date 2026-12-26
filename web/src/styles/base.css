@@ -1,0 +1,124 @@
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* Una columna de lectura; las barras hacen de tabla y ocupan todo el ancho. */
+:root {
+  color-scheme: light;
+  --fondo: #ffffff;
+  --banda: #f3f5f7;
+  --tinta: #17202a;
+  --tinta-2: #56616d;
+  --linea: #dfe4e8;
+  --eje: #b9c1c9;
+  --acento: #17456e;
+  --aviso: #fff4d6;
+  --aviso-borde: #c78a00;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --letra: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --fondo: #191919;
+    --banda: #232527;
+    --tinta: #efefef;
+    --tinta-2: #a9afb5;
+    --linea: #35393d;
+    --eje: #555b61;
+    --acento: #9dc8f7;
+    --aviso: #332a14;
+    --aviso-borde: #d28e05;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+  }
+}
+
+* { box-sizing: border-box; }
+h1, h2, h3, p, ul, ol, figure { margin: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--fondo); color: var(--tinta); font: 1rem/1.55 var(--letra); }
+.ancho { width: min(100% - 2rem, 60rem); margin-inline: auto; }
+main { padding-block: 2rem 4rem; }
+main > * + * { margin-top: 3rem; }
+section > * + * { margin-top: 1rem; }
+section > h2 + p, .barras h3 + p { margin-top: 0.35rem; }
+h1, h2 { font-stretch: 112%; font-weight: 700; line-height: 1.12; text-wrap: balance; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.9rem, 1.4rem + 2.4vw, 3rem); max-width: 20ch; }
+h2 { font-size: 1.5rem; }
+h3 { font-size: 1.05rem; }
+p, .texto li { max-width: 65ch; }
+a { color: var(--acento); text-underline-offset: 0.18em; }
+:focus-visible { outline: 3px solid var(--s1); outline-offset: 2px; border-radius: 3px; }
+.suave { color: var(--tinta-2); }
+.chico { font-size: 0.875rem; }
+.oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.saltar:not(:focus) { position: absolute; left: -999rem; }
+[hidden] { display: none !important; }
+
+.cabecera { border-bottom: 1px solid var(--linea); }
+.cabecera .ancho { display: flex; flex-wrap: wrap; gap: 0.25rem 1.5rem; align-items: baseline; padding-block: 0.9rem; }
+.marca { font-weight: 750; font-stretch: 112%; font-size: 1.15rem; text-decoration: none; color: var(--tinta); margin-right: auto; }
+.cabecera nav { display: flex; gap: 1.25rem; }
+.cabecera nav a { padding-block: 0.3rem; }
+.cabecera [aria-current] { color: var(--tinta); font-weight: 650; text-decoration-thickness: 2px; }
+.pie { background: var(--banda); padding-block: 2rem; }
+.pie .ancho > * + * { margin-top: 0.6rem; }
+
+select, button, .boton {
+  font: inherit; color: var(--tinta); background: var(--fondo); min-height: 2.75rem; max-width: 100%;
+  border: 1px solid var(--eje); border-radius: 6px; padding: 0.45rem 0.75rem;
+}
+button, .boton { cursor: pointer; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; }
+button:hover, .boton:hover, select:hover { border-color: var(--tinta); }
+.principal { background: var(--acento); color: var(--fondo); border-color: var(--acento); }
+.campo { display: grid; gap: 0.25rem; min-width: 0; }
+.campo label { font-size: 0.875rem; font-weight: 600; }
+.campo select { width: 100%; }
+.fila { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: end; }
+
+.heroe { font-size: clamp(2.6rem, 1.6rem + 5vw, 4.5rem); font-weight: 700; line-height: 1; letter-spacing: -0.02em; }
+.nota { background: var(--aviso); border-left: 4px solid var(--aviso-borde); padding: 0.8rem 1rem; }
+.nota > * + * { margin-top: 0.5rem; }
+.nota p { max-width: 75ch; }
+.limite { background: var(--banda); padding: 1.1rem 1.25rem; border-radius: 6px; }
+.limite > * + * { margin-top: 0.5rem; }
+details > summary { cursor: pointer; padding-block: 0.4rem; font-weight: 600; }
+
+/* Barras: el valor siempre va escrito, así que no dependen del color ni del puntero */
+.barras { list-style: none; padding: 0; }
+.barras > li { border-top: 1px solid var(--linea); padding-block: 0.65rem; }
+.barra { display: block; height: 0.75rem; border-radius: 0 4px 4px 0; background: var(--c, var(--s1)); min-width: 0; width: var(--v); }
+.pista { display: block; border-left: 1px solid var(--eje); }
+.valor { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.estado { display: block; font-size: 0.8rem; color: var(--tinta-2); font-variant-numeric: normal; }
+.tres { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr) 5rem 8rem; gap: 0.25rem 1rem; align-items: center; }
+.tres .ayuda { grid-column: 1 / -1; font-size: 0.875rem; color: var(--tinta-2); }
+.cabeza { font-size: 0.8rem; color: var(--tinta-2); padding-bottom: 0.4rem; }
+@media (max-width: 40rem) {
+  .tres { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .tres .pista { grid-column: 1 / -1; grid-row: 2; }
+  .cabeza .pista { display: none; }
+}
+
+.muestra { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; background: var(--c); flex: none; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; list-style: none; padding: 0; font-size: 0.9rem; }
+.leyenda li { display: flex; align-items: center; gap: 0.45rem; }
+
+.grafico { position: relative; }
+.grafico svg { display: block; width: 100%; overflow: visible; }
+.grafico text { fill: var(--tinta-2); font: 0.8rem var(--letra); font-variant-numeric: tabular-nums; }
+.globo {
+  position: absolute; top: 0; pointer-events: none; background: var(--fondo); border: 1px solid var(--eje);
+  border-radius: 6px; padding: 0.5rem 0.7rem; font-size: 0.85rem; box-shadow: 0 4px 14px rgb(0 0 0 / 0.14); width: max-content; max-width: 16rem;
+}
+.globo div { display: flex; align-items: center; gap: 0.4rem; }
+.globo i { width: 0.8rem; height: 2px; background: var(--c); flex: none; }
+
+.desborde { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

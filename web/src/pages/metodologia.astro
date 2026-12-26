@@ -1,0 +1,67 @@
+---
+import Pagina from "../layouts/Pagina.astro";
+import { avisos, cambios, deflactor, jurisdicciones } from "../lib/datos";
+import { DESCARGAS } from "../lib/descargas";
+import { REPO, ruta } from "../lib/sitio";
+import { decimal } from "../lib/formato";
+const nombre = new Map(jurisdicciones.map((j) => [j.id, j.corto]));
+const EFECTO: Record<string, string> = { estimado: "Estimado, total o parcialmente", indeterminado: "No aclara qué años", faltante: "Sin dato", informativo: "Aclaración" };
+const agrupados = Object.values(avisos.reduce<Record<string, { cita: string; url: string; efecto: string; anios: Set<number>; js: Set<string> }>>((t, a) => {
+  const g = (t[a.cita + a.url] ??= { cita: a.cita, url: a.url, efecto: a.efecto, anios: new Set(), js: new Set() });
+  g.anios.add(a.anio);
+  g.js.add(nombre.get(a.jurisdiccion)!);
+  return t;
+}, {})).sort((a, b) => Math.max(...b.anios) - Math.max(...a.anios));
+const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1 ? `${v[0]} a ${v.at(-1)}` : `${v[0]}`; };
+---
+<Pagina titulo="Metodología y datos" descripcion="De dónde sale cada número, cómo se calcula, qué falta y cómo descargar los datos.">
+  <section class="texto">
+    <h1>Metodología y datos</h1>
+    <p>Todos los montos salen de planillas del Ministerio de Economía de la Nación, que reúne lo que informa cada provincia. La población y los precios son del INDEC. No corregimos ninguna cifra oficial.</p>
+  </section>
+  <section class="texto">
+    <h2>Cómo se calcula</h2>
+    <ul>
+      <li><strong>Por habitante:</strong> el monto dividido por la población estimada al 1 de julio. Empieza en 2022 porque las proyecciones anteriores no empalman con el censo de ese año.</li>
+      <li><strong>De cada $100:</strong> la parte de cada rubro en el gasto total, o en los ingresos totales.</li>
+      <li><strong>Pesos de 2025:</strong> el monto multiplicado por la inflación entre el promedio de ese año y el de 2025.</li>
+    </ul>
+    <p>Ajustar con el promedio anual es una simplificación. La comparamos con un ajuste trimestral en 849 pares de años y la diferencia máxima fue de 5,5%. Por eso no tomamos como suba ni baja un cambio menor a 6%.</p>
+    <details><summary>Ver los factores de inflación</summary>
+      <table><thead><tr><th>Año</th><th class="n">IPC promedio (dic. 2016 = 100)</th><th class="n">$1 de ese año, en pesos de 2025</th></tr></thead>
+        <tbody>{deflactor.map((d) => <tr><th>{d.anio}</th><td class="n">{decimal(Number(d.ipc_promedio))}</td><td class="n">{decimal(Number(d.factor_a_2025))}</td></tr>)}</tbody></table>
+    </details>
+  </section>
+  <section class="texto">
+    <h2>Qué hay que tener en cuenta</h2>
+    <ul>
+      <li>Son cifras provisorias de la administración pública no financiera de cada provincia. No incluyen el gasto propio de los municipios, y la Nación puede revisarlas.</li>
+      <li>El destino del gasto y su forma vienen de dos planillas distintas. En 2024 sus totales difieren en 17 jurisdicciones, hasta 3,75% en Tucumán. Nunca las mezclamos en una misma cuenta.</li>
+      <li>Un $0 es lo que informó la fuente en ese rubro. Puede haber gasto registrado en otro rubro u otro nivel de gobierno.</li>
+      <li>Una provincia puede cambiar el rubro en el que anota un gasto. CABA, por ejemplo, informó $0 en otros servicios urbanos en 2017 y 2018, y más de $10 de cada $100 en 2019. Cuando el peso de un rubro cambia así de un año al otro, el comparador lo avisa junto al gráfico.</li>
+      <li>«Sin dato» significa que la provincia no publicó la información completa. No es un cero.</li>
+    </ul>
+  </section>
+  <section>
+    <h2>Lo que advierte la fuente</h2>
+    <p>Citas textuales de las planillas oficiales.</p>
+    <div class="desborde" tabindex="0" role="region" aria-label="Advertencias de la fuente">
+      <table>
+        <thead><tr><th>Año</th><th>Jurisdicciones</th><th>Qué implica</th><th>Cita</th></tr></thead>
+        <tbody>{agrupados.map((a) => <tr><td style="white-space:nowrap">{rango(a.anios)}</td><td>{[...a.js].join(", ")}</td><td>{EFECTO[a.efecto]}</td><td class="cita">«{a.cita}» <a href={a.url}>Ver planilla</a></td></tr>)}</tbody>
+      </table>
+    </div>
+  </section>
+  <section>
+    <h2>Descargar los datos</h2>
+    <ul class="texto">{DESCARGAS.map(([a, t]) => <li><a href={ruta(`/datos/${a}.csv`)} download>{a}.csv</a>: {t}</li>)}</ul>
+    <p>Podés reutilizarlos citando las fuentes: Ministerio de Economía de la Nación e INDEC.</p>
+  </section>
+  <section class="texto">
+    <h2>¿Encontraste un error?</h2>
+    <p><a href={`${REPO}/issues/new`}>Avisanos en GitHub</a> con la provincia, el año y el rubro. Las correcciones quedan registradas acá.</p>
+    <h3>Registro de cambios</h3>
+    <ul>{cambios.map((c) => <li><time datetime={c.fecha}>{c.fecha.split("-").reverse().join("/")}</time>: {c.texto}</li>)}</ul>
+  </section>
+</Pagina>
+<style>.cita { min-width: 20rem; }</style>

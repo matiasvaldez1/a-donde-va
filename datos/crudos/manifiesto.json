@@ -1,0 +1,156 @@
+{
+  "serie_funcion": {
+    "archivo": "serie_funcion.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/serie_ff-apnf_2.xlsx",
+    "organismo": "DNAP",
+    "sha256": "adddc44b8775b68b7eb7191ed9812ccb7f0e094fa08bee84ea4921a8dd1c72d1",
+    "descargado": "2026-12-26T13:34:54+00:00"
+  },
+  "serie_economica": {
+    "archivo": "serie_economica.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/serie_aif-apnf-2025.xlsx",
+    "organismo": "DNAP",
+    "sha256": "c66710a6414d84707ba0124ef0e69af023f02231efbfe533bbcd7216342c35fb",
+    "descargado": "2026-12-26T13:34:54+00:00"
+  },
+  "poblacion": {
+    "archivo": "poblacion.pdf",
+    "url": "https://www.indec.gob.ar/ftp/cuadros/publicaciones/proyecciones_jurisdicciones_2022_2040.pdf",
+    "organismo": "INDEC",
+    "sha256": "3ab46e35785ecb54ffd25ad5b75758ba6988ed0c349c4440c89834902959469f",
+    "descargado": "2026-12-26T13:34:55+00:00"
+  },
+  "ipc": {
+    "archivo": "ipc.csv",
+    "url": "https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&limit=1000&format=csv",
+    "organismo": "INDEC",
+    "sha256": "67c170320089bad4473d3c74c6573a47d2c139602bd215384e5c696b7a50cd66",
+    "descargado": "2026-12-26T13:34:55+00:00"
+  },
+  "anual_funcion_2017": {
+    "archivo": "anuales/funcion_2017.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2017_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "6a9dd71bf95f5770ca340a763d7c71726b19e6bc721349e41a596c14a0e30140",
+    "descargado": "2026-12-26T13:34:55+00:00"
+  },
+  "anual_economica_2017": {
+    "archivo": "anuales/economica_2017.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2017_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "ea7987f865f2c4233dabc1e16c3bd4e92c6a683257c76fd0ad83f44fad5c814c",
+    "descargado": "2026-12-26T13:34:55+00:00"
+  },
+  "anual_funcion_2018": {
+    "archivo": "anuales/funcion_2018.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2018_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "14445cff3e11131b85b342a467794a8fbeef795abb5ac2716f573ec68d9f3cb9",
+    "descargado": "2026-12-26T13:34:55+00:00"
+  },
+  "anual_economica_2018": {
+    "archivo": "anuales/economica_2018.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2018_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "950927ef60efafe8c92a89c8f4bc2b470edb98af32a0bd506e349c7c671bcf09",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2019": {
+    "archivo": "anuales/funcion_2019.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2019_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "03db4f8e624738221ee6f074cb72567db27f082a00379ec5bc1a0df9a3407180",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_economica_2019": {
+    "archivo": "anuales/economica_2019.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2019_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "9212a8768b54de9e641f1bb44e6dae98fea999fb7f6049505246e44e68f25e4a",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2020": {
+    "archivo": "anuales/funcion_2020.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2020_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "b31ce77301ec43daf04f5ac1a9930ac65b5c2776eaffa32bf3218bd8b38b1803",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_economica_2020": {
+    "archivo": "anuales/economica_2020.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2020_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "83949bfd03a43cb9cc348dcd2130667a8912fec5b322bf9c695ab9a73d18d4c9",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2021": {
+    "archivo": "anuales/funcion_2021.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2021_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "ee5808ccb9b2327255d22aabada05df0bc9df7a89febebcaf01bf3cb3b968996",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_economica_2021": {
+    "archivo": "anuales/economica_2021.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2021_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "e42eacbb57469df0e0c3e50499b38f7edeaef52dc1b1a7ee9d2dc67897bb7c4e",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2022": {
+    "archivo": "anuales/funcion_2022.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2022_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "e159bce04997444a033fcd8133f59ea91b1431bbef403f5e3b269d5854d2495b",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_economica_2022": {
+    "archivo": "anuales/economica_2022.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2022_-_trim._iv.xls",
+    "organismo": "DNAP",
+    "sha256": "933a68d071cef3fd105c3cabc283b38bb4fe88ace1e7499276da5df8cab3dbbd",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2023": {
+    "archivo": "anuales/funcion_2023.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2023_-_trim._iv.xlsx",
+    "organismo": "DNAP",
+    "sha256": "1fa0152684413791ce4b39776bbc91ecc2e4f1fd3bb58ca4e8a6a75ff72f9cbb",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_economica_2023": {
+    "archivo": "anuales/economica_2023.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2023_-_trim._iv.xlsx",
+    "organismo": "DNAP",
+    "sha256": "18c3a3de7b9e0a28262802bdc658a50727512051e6dc2fda72a1ff3d96708e6a",
+    "descargado": "2026-12-26T13:34:56+00:00"
+  },
+  "anual_funcion_2024": {
+    "archivo": "anuales/funcion_2024.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2024_-_trim._iv_1.xlsx",
+    "organismo": "DNAP",
+    "sha256": "1b21ee524817c9f82dbdadf9d0b675232eb68b89e8cdd78e64c11f7e251ca95d",
+    "descargado": "2026-12-26T13:34:57+00:00"
+  },
+  "anual_economica_2024": {
+    "archivo": "anuales/economica_2024.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2024_-_trim_iv_2.xls",
+    "organismo": "DNAP",
+    "sha256": "64ee3bf349cf736300bd997678a50b10677a4cbfb384dff802acfc4a6e1cc0ad",
+    "descargado": "2026-12-26T13:34:57+00:00"
+  },
+  "anual_funcion_2025": {
+    "archivo": "anuales/funcion_2025.xlsx",
+    "url": "https://www.argentina.gob.ar/sites/default/files/gfyf_apnf_2025_-_trim._iv.xlsx",
+    "organismo": "DNAP",
+    "sha256": "a4954f29a5739d6f3ba96494438cbdf042258bfd862621deaf8a935a9427942f",
+    "descargado": "2026-12-26T13:34:57+00:00"
+  },
+  "anual_economica_2025": {
+    "archivo": "anuales/economica_2025.xls",
+    "url": "https://www.argentina.gob.ar/sites/default/files/ejecuciones_presupuestarias_apnf_2025_-_trim_iv.xls",
+    "organismo": "DNAP",
+    "sha256": "b75e07833b287364072b199c47591a026baa0a2928e9aeb047a8c61cf8f52101",
+    "descargado": "2026-12-26T13:34:57+00:00"
+  }
+}

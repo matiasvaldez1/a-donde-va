@@ -1,0 +1,7 @@
+---
+import Pagina from "../layouts/Pagina.astro";
+import { ruta } from "../lib/sitio";
+---
+<Pagina titulo="Página no encontrada" descripcion="Esta página no existe.">
+  <section><h1>Esta página no existe</h1><p><a href={ruta("/")}>Buscá tu provincia en el inicio</a>.</p></section>
+</Pagina>

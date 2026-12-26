@@ -1,0 +1,48 @@
+---
+import "../styles/base.css";
+import { NOMBRE, REPO, ruta } from "../lib/sitio";
+interface Props { titulo?: string; descripcion: string; imagen?: string }
+const { titulo, descripcion, imagen = "inicio" } = Astro.props;
+const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const img = new URL(ruta(`/og/${imagen}.png`), Astro.site);
+const enlaces = [["/comparar/", "Comparar"], ["/metodologia/", "Metodología y datos"]];
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{completo}</title>
+    <meta name="description" content={descripcion} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href={ruta("/icono.svg")} type="image/svg+xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:title" content={completo} />
+    <meta property="og:description" content={descripcion} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={img} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="saltar" href="#contenido">Ir al contenido</a>
+    <header class="cabecera">
+      <div class="ancho">
+        <a class="marca" href={ruta("/")}>{NOMBRE}</a>
+        <nav aria-label="Principal">
+          {enlaces.map(([r, t]) => <a href={ruta(r)} aria-current={Astro.url.pathname === ruta(r) ? "page" : undefined}>{t}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="contenido" class="ancho"><slot /></main>
+    <footer class="pie">
+      <div class="ancho chico">
+        <p>Datos provisorios del Ministerio de Economía (DNAP) y del INDEC. Cálculos propios. Sitio independiente, sin relación con ningún gobierno ni partido.</p>
+        <p><a href={ruta("/metodologia/")}>Cómo se calcula cada número</a> · <a href={`${REPO}/issues/new`}>Avisar de un error</a> · <a href={REPO}>Código y datos</a></p>
+      </div>
+    </footer>
+  </body>
+</html>
