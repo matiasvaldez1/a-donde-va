@@ -18,6 +18,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
   const [i, setI] = useState(inicio);
   const [gid, setGid] = useState("destino");
   const [rid, setRid] = useState<string | null>(null);
+  const [vista, setVista] = useState("frente");
   const [resaltado, setResaltado] = useState<string | null>(null);
   const [contra, setContra] = useState(jid === "buenos-aires" ? "cordoba" : "buenos-aires");
   // La portada enlaza a un rubro puntual
@@ -88,7 +89,13 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
         <p class="chico"><a href="#verificar">Verificar cada monto en la planilla oficial</a></p>
       </section>
 
-      <div class="dos">
+      <fieldset class="pestanas solo-celular">
+        <legend class="oculto">Qué gráfico ver</legend>
+        {[["frente", "Frente a las demás"], ["evolucion", "Año por año"]].map(([v, t]) => (
+          <label key={v}><input type="radio" name="vista" value={v} checked={v === vista} onChange={() => setVista(v)} /><span>{t}</span></label>
+        ))}
+      </fieldset>
+      <div class={`dos ver-${vista}`}>
         <section class="panel" aria-labelledby="frente">
           <h2 id="frente">{activo.nombre}: frente a las demás</h2>
           <p class="suave">{hayPob ? `Pesos por habitante en ${anio}.` : `De cada $100 en ${anio}.`} Cada punto es una provincia.</p>

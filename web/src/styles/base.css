@@ -339,3 +339,19 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
 #verificar > * + * { margin-top: 0.75rem; }
 #verificar caption { text-align: left; font-weight: 750; padding-block: 0.4rem; }
 .llamado { padding: 1.6rem 1.75rem; }
+
+/* La ficha en el celular: el detalle queda plegado. En pantallas grandes se ve siempre. */
+.plegable > * + * { margin-top: 0.9rem; }
+.solo-celular { display: none; }
+@media (min-width: 40.01rem) {
+  @supports selector(::details-content) {
+    .plegable > summary { display: none; }
+    .plegable > summary + * { margin-top: 0; }
+    .plegable::details-content { content-visibility: visible; }
+  }
+}
+@media (max-width: 40rem) and (scripting: enabled) {
+  .solo-celular { display: flex; }
+  .ver-frente > :last-child, .ver-evolucion > :first-child { display: none; }
+  .torta-y-lista .torta { max-width: 15rem; }
+}

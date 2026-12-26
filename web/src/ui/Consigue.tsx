@@ -30,13 +30,17 @@ function TarjetaTema({ tema, filas, yo, js, base }: { tema: Tema; filas: Cruce[]
       <h3>{tema.nombre}</h3>
       <p class="suave chico">{tema.medida}</p>
       <Lectura fila={fila} tema={tema} />
-      {fila.resultado !== null && <>
-        <Tira filas={filas} fila={fila} valor={(c) => c.gasto} extremos={["Gasta menos", "Gasta más"]} />
-        <Tira filas={filas.filter((f) => f.resultado !== null)} fila={fila} valor={(c) => c.resultado!} invertir={!tema.masEsMejor} extremos={["Peor resultado", "Mejor resultado"]} />
-        <Parecidas fila={fila} js={js} />
-      </>}
-      <details class="chico"><summary>Qué puede torcer esta comparación</summary><Dichos lista={tema.cuidado} /></details>
-      <p><a href={`${base}/resultados/?t=${tema.id}&j=${yo.id}`}>Ver {tema.nombre.toLowerCase()} en todas las provincias</a></p>
+      <details class="plegable">
+        <summary>{fila.resultado === null ? "Ver advertencias" : "Ver parecidas y advertencias"}</summary>
+        {fila.resultado !== null && <>
+          <p class="chico suave">Punto verde: {yo.corto}. Con borde: sus parecidas.</p>
+          <Tira filas={filas} fila={fila} valor={(c) => c.gasto} extremos={["Gasta menos", "Gasta más"]} />
+          <Tira filas={filas.filter((f) => f.resultado !== null)} fila={fila} valor={(c) => c.resultado!} invertir={!tema.masEsMejor} extremos={["Peor resultado", "Mejor resultado"]} />
+          <Parecidas fila={fila} js={js} />
+        </>}
+        <details class="chico"><summary>Qué puede torcer esta comparación</summary><Dichos lista={tema.cuidado} /></details>
+        <p><a href={`${base}/resultados/?t=${tema.id}&j=${yo.id}`}>Ver {tema.nombre.toLowerCase()} en todas las provincias</a></p>
+      </details>
       <Fuente ids={tema.fuentes} propio />
     </article>
   );
@@ -47,7 +51,7 @@ export default function Consigue({ yo, js, cruces, condiciones, base }: Props) {
     <>
       <section class="consigue" aria-labelledby="consigue">
         <h2 id="consigue">Qué consigue con esa plata</h2>
-        <p class="suave">Gasto promedio de 2022 a 2024, en pesos de 2025, frente a las cinco provincias de situación social más parecida. En las líneas, el punto verde es {yo.corto} y los que tienen borde son sus parecidas.</p>
+        <p class="suave">Gasto promedio de 2022 a 2024, en pesos de 2025, frente a las cinco provincias de situación social más parecida.</p>
         <div class="temas">{TEMAS.map((t) => <TarjetaTema key={t.id} tema={t} filas={cruces[t.id]} yo={yo} js={js} base={base} />)}</div>
         <p class="aviso"><Atencion /><span><strong>Esto es una pista, no una sentencia.</strong> No prueba que el gasto cause el resultado ni que un gobierno administre mejor. <a href={`${base}/metodologia/#cruces`}>Cómo hacemos la comparación</a></span></p>
       </section>

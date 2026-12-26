@@ -306,6 +306,25 @@ await prueba("nada para tocar mide menos de 44 px en el celular", async (pag) =>
     assert.deepEqual(chicos, [], r);
   }
 }, { viewport: { width: 360, height: 780 } });
+await prueba("la ficha es corta en el celular y completa en la compu", async (pag) => {
+  for (const j of jids) {
+    await ficha(pag, j);
+    await pag.waitForFunction(() => !document.querySelector(".cargando"));
+    const alto = await pag.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    assert.ok(alto < 8.5, `${j}: ${alto.toFixed(1)} pantallas`);
+  }
+  assert.ok(await pag.isVisible("#frente") && !(await pag.isVisible("#evolucion")));
+  await pag.check('input[value="evolucion"]');
+  assert.ok(await pag.isVisible("#evolucion") && !(await pag.isVisible("#frente")));
+  assert.equal(await pag.isVisible(".fuentes .plegable li"), false);
+  await pag.click(".fuentes .plegable > summary");
+  assert.ok(await pag.isVisible(".fuentes .plegable li"));
+  await pag.click('[data-tema="salud"] .plegable > summary');
+  assert.ok(await pag.isVisible('[data-tema="salud"] .tira'));
+  assert.equal(await pag.isVisible('[data-tema="seguridad"] .tira'), false);
+  await pag.setViewportSize({ width: 1200, height: 900 });
+  for (const s of ["#frente", "#evolucion", '[data-tema="seguridad"] .tira', ".fuentes .plegable li"]) assert.ok(await pag.isVisible(s), s);
+}, { viewport: { width: 360, height: 780 } });
 const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
 await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
   for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {

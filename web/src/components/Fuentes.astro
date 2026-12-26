@@ -2,18 +2,22 @@
 import { ARCHIVOS, FUENTES, type FuenteId } from "../lib/fuentes";
 import { copias } from "../lib/datos";
 import { REPO, ruta } from "../lib/sitio";
-interface Props { ids: FuenteId[]; documentos?: FuenteId[] }
-const { ids, documentos = [] } = Astro.props;
+interface Props { ids: FuenteId[]; documentos?: FuenteId[]; plegar?: boolean }
+const { ids, documentos = [], plegar = false } = Astro.props;
+const Caja = plegar ? "details" : "div";
 const fecha = (f: string) => f.slice(0, 10).split("-").reverse().join("/");
 ---
 <section class="fuentes panel" aria-labelledby="fuentes">
   <h2 id="fuentes">Fuentes</h2>
   <p class="suave">Todas las cifras de esta página salen de estos archivos oficiales o se calculan con ellos. De los datos con los que calculamos guardamos una copia, por si el original cambia de lugar.</p>
+  <Caja class={plegar ? "plegable" : undefined}>
+  {plegar && <summary>Ver los {ids.length} archivos oficiales</summary>}
   <ul>
     {ids.map((id) => { const f = FUENTES[id]; const c = copias[id as keyof typeof ARCHIVOS]; return (
       <li><a href={f.url}>{f.nombre}</a><span>{f.organismo}. Se usa para: {f.para[0].toLowerCase() + f.para.slice(1)}.</span>{c && <span><a href={`${REPO}/blob/main/datos/crudos/${c.archivo}`}>Copia guardada</a> el {fecha(c.descargado)}</span>}</li>
     ); })}
   </ul>
+  </Caja>
   <slot />
   {documentos.length > 0 && <details>
     <summary>Documentos que respaldan las aclaraciones ({documentos.length})</summary>
