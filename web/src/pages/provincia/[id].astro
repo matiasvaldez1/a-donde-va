@@ -1,8 +1,9 @@
 ---
 import Pagina from "../../layouts/Pagina.astro";
 import Limites from "../../components/Limites.astro";
+import Consigue from "../../ui/Consigue";
 import Ficha from "../../ui/Ficha";
-import { anios, jurisdicciones, paquete, poblacion, series, ultimoAnio } from "../../lib/datos";
+import { anios, condiciones, cruces, jurisdicciones, paquete, poblacion, series, ultimoAnio } from "../../lib/datos";
 import { pesos } from "../../lib/formato";
 import { ruta } from "../../lib/sitio";
 export const getStaticPaths = () => jurisdicciones.map((j) => ({ params: { id: j.id }, props: { j } }));
@@ -13,5 +14,6 @@ const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)
 <Pagina titulo={j.nombre} imagen={j.id}
   descripcion={`En ${anios[i]}, ${j.nombre} gastó ${pesos(series.total[j.id].habitante[i]!)} por habitante. Mirá a dónde fue y de dónde salió.`}>
   <Ficha client:load propio={paquete({ jids: [j.id] })} jid={j.id} base={ruta("")} inicio={i} poblacion={pob} />
+  <Consigue yo={j} js={jurisdicciones} cruces={cruces} condiciones={condiciones} base={ruta("")} />
   <Limites caba={j.id === "caba"} />
 </Pagina>

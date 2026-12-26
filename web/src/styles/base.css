@@ -310,4 +310,15 @@ dd small { font-weight: 400; font-size: 0.9rem; }
   .anillos .torta-centro b { font-size: 1.05rem; }
   .cabecera nav { gap: 1rem; font-size: 0.95rem; }
 }
+.temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.tema > * + * { margin-top: 0.9rem; }
+.tema h3 { font: 800 1.2rem/1.2 var(--vial); }
+.tema .cuidado { margin-top: 0.5rem; }
+.tira svg { display: block; width: 100%; overflow: visible; }
+.tira line { stroke: var(--linea); stroke-width: 2; }
+.tira circle { fill: var(--eje); stroke: var(--panel); stroke-width: 1; }
+.tira .par { fill: var(--panel); stroke: var(--tinta); stroke-width: 2.5; }
+.tira .propia { fill: var(--t0); stroke-width: 2; }
+.tira p { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--tinta-2); }
+@media (max-width: 56rem) { .temas { grid-template-columns: minmax(0, 1fr); } }
 .llamado { padding: 1.6rem 1.75rem; }

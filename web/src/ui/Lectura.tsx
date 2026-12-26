@@ -1,0 +1,43 @@
+import { decimal } from "../lib/formato";
+import { leerCruce, type Condicion, type Cruce, type Tema } from "../lib/temas";
+import type { Jurisdiccion } from "../lib/tipos";
+
+const CONDICIONES = [["agua_red", "Agua de red"], ["cloaca", "Cloacas"], ["internet", "Internet"]] as const;
+
+export function Lectura({ fila, tema }: { fila: Cruce; tema: Tema }) {
+  const lectura = leerCruce(fila, tema);
+  if (!lectura) return <p><strong>Sin dato representativo.</strong> En Aprender 2025 participó el 23% de los alumnos de Neuquén, y la Secretaría de Educación no publicó sus resultados. <a href="https://argentinosporlaeducacion.org/informe/aprender-2025-resultados-de-6-grado-para-la-primaria-argentina/">Ver el informe</a></p>;
+  return (
+    <>
+      <p class={`sentencia ${fila.rinde === "mas" ? "buena" : fila.rinde === "menos" ? "mala" : ""}`}>{lectura.veredicto}</p>
+      <dl>
+        <div><dt>{lectura.gasto.texto} sus parecidas</dt><dd>{lectura.gasto.propio} <small>contra {lectura.gasto.otras} {tema.gasto}</small></dd></div>
+        <div><dt>{lectura.resultado.texto} sus parecidas</dt><dd>{lectura.resultado.propio} <small>contra {lectura.resultado.otras} {tema.corta}</small></dd></div>
+      </dl>
+    </>
+  );
+}
+
+export function Parecidas({ fila, js }: { fila: Cruce; js: Jurisdiccion[] }) {
+  const corto = (id: string) => js.find((x) => x.id === id)!.corto;
+  return <p class="chico"><strong>Sus parecidas:</strong> {fila.parecidas.map(corto).join(", ")}. Son las cinco con una proporción más cercana de gente sin obra social ni prepaga ({decimal(fila.sinCobertura)}% en {corto(fila.j)}).</p>;
+}
+
+export function Anillos({ condiciones, j }: { condiciones: Condicion[]; j: string }) {
+  return (
+    <div class="anillos">
+      {CONDICIONES.map(([c, nombre]) => {
+        const v = condiciones.find((x) => x.j === j)![c];
+        const otras = condiciones.map((x) => x[c]).sort((a, b) => a - b);
+        return (
+          <figure key={c}>
+            <div class="torta"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r={48} fill="none" stroke="var(--linea)" stroke-width={16} />
+              <circle r={48} fill="none" stroke="var(--t0)" stroke-width={16} pathLength={100} stroke-dasharray={`${v} 100`} transform="rotate(-90)" class="anillo" /></svg>
+              <div class="torta-centro"><b>{decimal(v)}%</b></div></div>
+            <figcaption><strong>{nombre}</strong><span>Entre provincias va de {decimal(otras[0])}% a {decimal(otras.at(-1)!)}%</span></figcaption>
+          </figure>
+        );
+      })}
+    </div>
+  );
+}

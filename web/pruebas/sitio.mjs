@@ -242,6 +242,21 @@ await prueba("gasto y resultados muestra las cifras y los grupos del archivo", a
     assert.equal((await pag.$$(".provincia")).length, tema === "educacion" ? 23 : 24);
   }
 });
+await prueba("cada provincia muestra sus tres resultados", async (pag) => {
+  for (const j of new Set(cruces.map((c) => c[1]))) {
+    await pag.goto(`${raiz}/provincia/${j}/`);
+    for (const f of cruces.filter((c) => c[1] === j)) {
+      const t = await pag.textContent(`[data-tema="${f[0]}"]`);
+      if (!f[3]) { assert.ok(t.includes("Sin dato representativo"), `${j} ${f[0]}`); continue; }
+      assert.ok(t.includes(pesos(f[2])) && t.includes(Number(f[3]).toLocaleString("es-AR", { minimumFractionDigits: 1 })), `${j} ${f[0]}`);
+      assert.equal(t.includes("mejores resultados sin gastar más"), f[11] === "mas", `${j} ${f[0]}`);
+      assert.equal(t.includes("peores resultados sin gastar menos"), f[11] === "menos", `${j} ${f[0]}`);
+      assert.equal((await pag.$$(`[data-tema="${f[0]}"] .tira .propia`)).length, 2);
+      assert.equal((await pag.$$(`[data-tema="${f[0]}"] .tira .par`)).length, 10);
+    }
+    assert.equal((await pag.$$(".anillos figure")).length, 3);
+  }
+}, { javaScriptEnabled: false });
 await prueba("Neuquén no tiene lectura en educación", async (pag) => {
   await pag.goto(`${raiz}/resultados/`);
   await listo(pag);

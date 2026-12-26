@@ -1,12 +1,12 @@
 import { useEffect, useState } from "preact/hooks";
 import { decimal, pesos } from "../lib/formato";
-import { leerCruce, TEMAS, type Condicion, type Cruce, type TemaId } from "../lib/temas";
+import { TEMAS, type Condicion, type Cruce, type TemaId } from "../lib/temas";
 import type { Jurisdiccion } from "../lib/tipos";
 import { Atencion, Elegir } from "./Controles";
 import Dispersion from "./Dispersion";
+import { Anillos, Lectura, Parecidas } from "./Lectura";
 
 interface Props { js: Jurisdiccion[]; cruces: Record<TemaId, Cruce[]>; condiciones: Condicion[]; base: string }
-const CONDICIONES = [["agua_red", "Agua de red"], ["cloaca", "Cloacas"], ["internet", "Internet"]] as const;
 
 export default function Resultados({ js, cruces, condiciones, base }: Props) {
   const [tid, setTid] = useState<TemaId>("educacion");
@@ -24,7 +24,6 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
   const filas = cruces[tid];
   const fila = filas.find((f) => f.j === j)!;
   const de = (id: string) => js.find((x) => x.id === id)!;
-  const lectura = leerCruce(fila, tema);
   const grupo = (r: Cruce["rinde"]) => filas.filter((f) => f.rinde === r).map((f) => de(f.j)).sort((a, b) => a.corto.localeCompare(b.corto));
   const chips = (r: Cruce["rinde"]) => <ul class="leyenda izquierda">{grupo(r).map((x) => <li key={x.id}><button type="button" data-j={x.id} aria-pressed={x.id === j} onClick={() => cambiar(tid, x.id)}>{x.corto}</button></li>)}</ul>;
   const orden = [...filas].sort((a, b) => de(a.j).corto.localeCompare(de(b.j).corto));
@@ -50,14 +49,8 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
           </div>
           <div class="veredicto" aria-live="polite">
             <h3>{de(j).nombre}</h3>
-            {lectura ? <>
-              <p class={`sentencia ${fila.rinde === "mas" ? "buena" : fila.rinde === "menos" ? "mala" : ""}`}>{lectura.veredicto}</p>
-              <dl>
-                <div><dt>{lectura.gasto.texto} sus parecidas</dt><dd>{lectura.gasto.propio} <small>contra {lectura.gasto.otras} {tema.gasto}</small></dd></div>
-                <div><dt>{lectura.resultado.texto} sus parecidas</dt><dd>{lectura.resultado.propio} <small>contra {lectura.resultado.otras} {tema.corta}</small></dd></div>
-              </dl>
-              <p class="chico"><strong>Sus parecidas:</strong> {fila.parecidas.map((p) => de(p).corto).join(", ")}. Son las cinco con una proporción más cercana de gente sin obra social ni prepaga ({decimal(fila.sinCobertura)}% en {de(j).corto}).</p>
-            </> : <p><strong>Sin dato representativo.</strong> En Aprender 2025 participó el 23% de los alumnos de Neuquén, y la Secretaría de Educación no publicó sus resultados. <a href="https://argentinosporlaeducacion.org/informe/aprender-2025-resultados-de-6-grado-para-la-primaria-argentina/">Ver el informe</a></p>}
+            <Lectura fila={fila} tema={tema} />
+            {fila.resultado !== null && <Parecidas fila={fila} js={js} />}
             <p><a href={`${base}/provincia/${j}/`}>Ver en qué gasta {de(j).corto}</a></p>
           </div>
         </div>
@@ -82,20 +75,7 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
       <section class="panel" aria-labelledby="condiciones">
         <h2 id="condiciones">Cómo se vive: agua, cloacas e internet</h2>
         <p class="suave">Viviendas que tienen cada servicio, según el Censo 2022. No lo cruzamos con el gasto porque depende de décadas de obras de la Nación, las provincias y los municipios.</p>
-        <div class="anillos">
-          {CONDICIONES.map(([c, nombre]) => {
-            const v = condiciones.find((x) => x.j === j)![c];
-            const otras = condiciones.map((x) => x[c]).sort((a, b) => a - b);
-            return (
-              <figure key={c}>
-                <div class="torta"><svg viewBox="-60 -60 120 120" aria-hidden="true"><circle r={48} fill="none" stroke="var(--linea)" stroke-width={16} />
-                  <circle r={48} fill="none" stroke="var(--t0)" stroke-width={16} pathLength={100} stroke-dasharray={`${v} 100`} transform="rotate(-90)" class="anillo" /></svg>
-                  <div class="torta-centro"><b>{decimal(v)}%</b></div></div>
-                <figcaption><strong>{nombre}</strong><span>Entre provincias va de {decimal(otras[0])}% a {decimal(otras.at(-1)!)}%</span></figcaption>
-              </figure>
-            );
-          })}
-        </div>
+        <Anillos condiciones={condiciones} j={j} />
       </section>
     </>
   );
