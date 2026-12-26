@@ -7,5 +7,6 @@
   { "fecha": "2026-12-26", "texto": "Mejoras de lectura: conclusiones más claras, referencias en el gráfico de resultados y verificación más fácil en el celular. Las comparaciones entre dos provincias ahora dicen siempre el porcentaje." },
   { "fecha": "2026-12-26", "texto": "La página de cada provincia es más corta en el celular: el detalle de cada comparación y la lista de archivos se abren al tocarlos." },
   { "fecha": "2026-12-26", "texto": "También se acortaron en el celular la portada, el comparador, los resultados y esta página. El cartel de la portada muestra primero los cinco rubros más grandes." },
-  { "fecha": "2026-12-26", "texto": "La ficha de la Provincia de Buenos Aires muestra aparte en qué gastan sus 135 municipios, sumados." }
+  { "fecha": "2026-12-26", "texto": "La ficha de la Provincia de Buenos Aires muestra aparte en qué gastan sus 135 municipios, sumados." },
+  { "fecha": "2026-12-26", "texto": "Tipografía nueva en todo el sitio. Las cifras no cambiaron." }
 ]

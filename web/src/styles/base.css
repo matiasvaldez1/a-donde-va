@@ -1,5 +1,9 @@
-@import "@fontsource-variable/archivo/wdth.css";
-@import "@fontsource-variable/overpass";
+@import "@fontsource-variable/encode-sans/wdth.css";
+/* El mismo archivo, fijado en su ancho semicondensado: la propiedad font no deja elegir 87,5% */
+@font-face {
+  font-family: "Encode Sans Cartel"; font-weight: 100 900; font-stretch: 87.5%; font-display: swap;
+  src: url("@fontsource-variable/encode-sans/files/encode-sans-latin-wdth-normal.woff2") format("woff2-variations");
+}
 
 /* El sitio habla como un cartel de ruta: verde con filete blanco para los destinos, rombo amarillo para los avisos. */
 :root {
@@ -11,8 +15,8 @@
   --r1: #257de0; --r2: #f47230; --r3: #00b894; --r4: #f2a600; --r5: #ee7fac; --r6: #008a17; --r7: #6a4ce2; --r8: #ec4647; --r-otros: #93a098;
   --t0: #006b4a; --t0-letra: #ffffff; --t1: #14211b; --t1-letra: #ffffff; --t3: #66746d; --t3-letra: #ffffff;
   --n0: #cfe6da; --n1: #9fcdb6; --n2: #63ad8b; --n3: #2a8560; --n4: #00543a; --n-claro: #ffffff; --n-oscuro: #14211b;
-  --letra: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --vial: "Overpass Variable", "Archivo Variable", system-ui, sans-serif;
+  --letra: "Encode Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --vial: "Encode Sans Cartel", "Encode Sans Variable", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
   :root {
