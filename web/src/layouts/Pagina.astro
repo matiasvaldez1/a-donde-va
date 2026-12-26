@@ -1,5 +1,6 @@
 ---
 import "../styles/base.css";
+import { ARCHIVOS } from "../lib/fuentes";
 import { NOMBRE, REPO, ruta } from "../lib/sitio";
 interface Props { titulo?: string; descripcion: string; imagen?: string }
 const { titulo, descripcion, imagen = "inicio" } = Astro.props;
@@ -40,8 +41,8 @@ const enlaces = [["/comparar/", "Comparar"], ["/resultados/", "Resultados"], ["/
     <main id="contenido" class="ancho"><slot /></main>
     <footer class="pie">
       <div class="ancho chico">
-        <p>Datos provisorios del Ministerio de Economía (DNAP) y del INDEC. Cálculos propios. Sitio independiente, sin relación con ningún gobierno ni partido.</p>
-        <p><a href={ruta("/metodologia/")}>Cómo se calcula cada número</a> · <a href={`${REPO}/issues/new`}>Avisar de un error</a> · <a href={REPO}>Código y datos</a></p>
+        <p>Datos provisorios del <a href={ARCHIVOS.serie_funcion.url}>Ministerio de Economía</a> y del <a href={ARCHIVOS.poblacion.url}>INDEC</a>. Cálculos propios. Sitio independiente, sin relación con ningún gobierno ni partido.</p>
+        <p><a href={ruta("/metodologia/#fuentes")}>Todas las fuentes</a> · <a href={ruta("/metodologia/")}>Cómo se calcula cada número</a> · <a href={`${REPO}/issues/new`}>Avisar de un error</a> · <a href={REPO}>Código y datos</a></p>
       </div>
     </footer>
   </body>

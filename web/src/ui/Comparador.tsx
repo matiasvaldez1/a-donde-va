@@ -5,6 +5,7 @@ import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas } from "./Controles";
 import { usePaquete } from "./ganchos";
+import { Fuente, Segun } from "./Fuente";
 import Lineas from "./Lineas";
 import Puntos, { type Lugar } from "./Puntos";
 import Torta from "./Torta";
@@ -53,6 +54,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
   const formato = medida === "habitante" ? pesos : cada100;
   const elegir = (r: string) => setRid(r === rid ? null : r);
   const activo = RUBROS.find((r) => r.id === (rid ?? total.id))!;
+  const planilla = activo.planilla === "funcion" ? "serie_funcion" : "serie_economica";
   const faltan = js.filter((j) => p.series.total[j.id].total[i] === null);
   const frases = leerComparacion(p, js, grupo, i);
   const foco = grupo.rubros.find((r) => r.id === (resaltado ?? rid));
@@ -88,7 +90,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
           <Anio anios={p.anios} valor={anio} alCambiar={setAnio} />
         </div>
         <div id="avisos">
-          {jids.includes("caba") && <p class="aviso"><Atencion /><span><strong>CABA también hace de municipio.</strong> Su gasto incluye servicios que en las provincias suelen pagar los municipios, y ese gasto municipal no está acá.</span></p>}
+          {jids.includes("caba") && <p class="aviso"><Atencion /><span><strong>CABA también hace de municipio.</strong> Su gasto incluye servicios que en las provincias suelen pagar los municipios, y ese gasto municipal no está acá. <Segun id="constitucion_caba" /></span></p>}
           {faltan.map((j) => <p class="aviso" key={j.id}><Atencion /><span><strong>{j.corto} no tiene datos de {anio}.</strong> No publicó la información completa. <button type="button" class="enlace" onClick={() => setAnio(anio - 1)}>Ver {anio - 1}</button></span></p>)}
         </div>
         <h2 id="cien">De cada $100 que {grupo.verbo}n, en {anio}</h2>
@@ -115,6 +117,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
         </ul>
         {rid && <p class="ayuda"><strong>{activo.nombre}.</strong> {activo.ayuda}</p>}
         <Citas avisos={p.avisos.filter((a) => a.anio === anio && jids.includes(a.jurisdiccion))} js={js} />
+        <Fuente ids={hayPob ? [planilla, "poblacion"] : [planilla]} propio />
       </section>
 
       <section class="panel" aria-labelledby="distancia">
@@ -127,6 +130,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
         </div>
         <p class="suave">{hayPob ? "Cuanto más separadas las placas, más grande la diferencia. Tocá una fila para verla en todos los gráficos." : "Antes de 2022 no mostramos pesos por habitante, porque las proyecciones de población anteriores no empalman con el último censo."}</p>
         <Puntos p={p} js={js} rubros={grupo.rubros} i={i} medida={medida} formato={formato} activo={rid} alElegir={elegir} />
+        <Fuente ids={medida === "habitante" && hayPob ? [planilla, "poblacion"] : [planilla]} propio />
       </section>
 
       <section class="panel" aria-labelledby="evolucion">
@@ -137,6 +141,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
         {conBase.length > 0 && <Lineas anios={p.anios} titulo={`${activo.nombre}, ${p.anios[0]} igual a 100`} anio={anio} alAnio={setAnio} formato={decimal} eje={decimal}
           lineas={conBase.map((j) => { const s = p.series[activo.id][j.id]; return { sigla: j.sigla, nombre: j.corto, trazo: j.trazo, estados: s.estado, valores: s.real.map((v) => (v === null ? null : (100 * v) / s.real[0]!)) }; })} />}
         <p class="chico suave">Las diferencias menores a 6% entran en el margen de error del ajuste por inflación.</p>
+        <Fuente ids={[planilla, "ipc"]} propio />
       </section>
 
       <p class="acciones"><button type="button" class="boton principal" id="copiar" onClick={compartir}>Compartir esta comparación</button><span role="status" id="copiado">{copiado}</span></p>

@@ -1,12 +1,17 @@
 ---
+import Fuentes from "../components/Fuentes.astro";
 import Pagina from "../layouts/Pagina.astro";
 import Resultados from "../ui/Resultados";
 import { condiciones, cruces, jurisdicciones } from "../lib/datos";
+import type { FuenteId } from "../lib/fuentes";
 import { ruta } from "../lib/sitio";
+import { TEMAS } from "../lib/temas";
+const ids = [...new Set<FuenteId>([...TEMAS.flatMap((t) => t.fuentes), "vivienda"])];
+const documentos = [...new Set(TEMAS.flatMap((t) => t.cuidado.flatMap((c) => (c.fuente && c.fuente !== "matricula" ? [c.fuente] : []))))];
 const js = [...jurisdicciones].sort((a, b) => a.id.localeCompare(b.id));
 ---
 <Pagina titulo="Gasto y resultados" descripcion="Qué obtiene cada provincia con lo que gasta en educación, salud y seguridad, comparada con las de situación social parecida.">
   <div><h1>¿Qué se consigue con esa plata?</h1><p class="bajada">Cruzamos el gasto promedio de 2022 a 2024 con resultados oficiales. Para que sea justo, cada provincia se compara con las cinco de situación social más parecida.</p></div>
   <Resultados client:load js={js} cruces={cruces} condiciones={condiciones} base={ruta("")} />
-  <p class="chico">Fuentes: Aprender 2025 y Relevamiento Anual 2024 (Secretaría de Educación), estadísticas vitales (DEIS), Sistema Nacional de Información Criminal y Censo 2022 (INDEC). <a href={ruta("/metodologia/#cruces")}>Cómo hacemos la comparación</a>.</p>
+  <Fuentes ids={ids} documentos={documentos} />
 </Pagina>

@@ -1,7 +1,9 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
+import Fuentes from "../components/Fuentes.astro";
 import Limites from "../components/Limites.astro";
 import Comparador from "../ui/Comparador";
+import { GASTO } from "../lib/fuentes";
 import { ruta } from "../lib/sitio";
 ---
 <Pagina titulo="Comparar provincias" descripcion="Poné hasta cuatro provincias frente a frente: a qué va la plata, cómo se usa y de dónde sale.">
@@ -9,4 +11,5 @@ import { ruta } from "../lib/sitio";
   <Comparador client:only="preact" base={ruta("")}><p slot="fallback" class="cargando panel">Cargando el comparador…</p></Comparador>
   <noscript><p class="aviso">El comparador necesita JavaScript. Las <a href={ruta("/")}>fichas de cada provincia</a> y las <a href={ruta("/metodologia/")}>descargas</a> funcionan sin él.</p></noscript>
   <Limites />
+  <Fuentes ids={GASTO} documentos={["municipios", "constitucion_caba", "zona"]} />
 </Pagina>

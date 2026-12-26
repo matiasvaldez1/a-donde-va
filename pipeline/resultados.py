@@ -19,7 +19,7 @@ ANIOS_HOMICIDIOS = (2023, 2024, 2025)
 PARES = (5, 4, 6)                      # el primero es el que se muestra; los otros prueban si se sostiene
 MARGEN_GASTO = 0.10
 MARGEN_APRENDER = 3.0                  # puntos: no todos los alumnos participan
-# Participó el 23% de los alumnos y la Secretaría de Educación no publicó sus resultados
+# Participó el 23,2% de los alumnos: el informe oficial los publica solo a título informativo
 SIN_REPRESENTATIVIDAD = {"neuquen"}
 
 CODIGOS = {c: j for c, j, *_ in JURISDICCIONES}

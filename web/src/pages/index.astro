@@ -1,7 +1,9 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
+import Fuentes from "../components/Fuentes.astro";
 import Limites from "../components/Limites.astro";
 import Inicio from "../ui/Inicio";
+import { Fuente } from "../ui/Fuente";
 import MiniTorta from "../ui/MiniTorta";
 import { anios, paquete } from "../lib/datos";
 import { GRUPOS, TOTAL_GASTO } from "../lib/rubros";
@@ -23,6 +25,7 @@ const CRUCES = [
     <ul class="cruces">
       {CRUCES.map(([a, b, t]) => <li><a href={ruta(`/comparar/?j=${a},${b}`)}><span class="par">{[a, b].map((j) => <MiniTorta rubros={destino} valores={valores(j)} sigla={de.get(j)!.sigla} />)}</span><strong>{de.get(a)!.corto} y {de.get(b)!.corto}</strong><small>{t}</small></a></li>)}
     </ul>
+    <Fuente ids={["serie_funcion"]} propio />
   </section>
   <section class="cartel llamado" aria-labelledby="resultados">
     <h2 id="resultados">¿Y qué se consigue con esa plata?</h2>
@@ -34,4 +37,5 @@ const CRUCES = [
     <ul class="todas">{p.jurisdicciones.map((j) => <li><a href={ruta(`/provincia/${j.id}/`)}>{j.corto}</a></li>)}</ul>
   </section>
   <Limites />
+  <Fuentes ids={["serie_funcion", "poblacion", "mapa"]} documentos={["municipios", "constitucion_caba", "zona"]} />
 </Pagina>

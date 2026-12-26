@@ -4,6 +4,7 @@ import { TEMAS, type Condicion, type Cruce, type TemaId } from "../lib/temas";
 import type { Jurisdiccion } from "../lib/tipos";
 import { Atencion, Elegir } from "./Controles";
 import Dispersion from "./Dispersion";
+import { Dichos, Fuente } from "./Fuente";
 import { Anillos, Lectura, Parecidas } from "./Lectura";
 
 interface Props { js: Jurisdiccion[]; cruces: Record<TemaId, Cruce[]>; condiciones: Condicion[]; base: string }
@@ -46,6 +47,7 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
               <label><input type="radio" name="eje" value="gasto" checked={eje === "gasto"} onChange={() => setEje("gasto")} /><span>Lo que gasta</span></label>
               <label><input type="radio" name="eje" value="contexto" checked={eje === "contexto"} onChange={() => setEje("contexto")} /><span>La situación social</span></label>
             </fieldset>
+            <Fuente ids={tema.fuentes} propio />
           </div>
           <div class="veredicto" aria-live="polite">
             <h3>{de(j).nombre}</h3>
@@ -65,7 +67,7 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
         <p>O gastan más y les va mejor, o gastan menos y les va peor, o la diferencia entra en el margen de error, o cambia según con cuántas se las compare.</p>
         <p class="aviso"><Atencion /><span><strong>Esto es una pista, no una sentencia.</strong> Muestra dónde conviene preguntar. No prueba que el gasto cause el resultado ni que un gobierno administre mejor.</span></p>
         <h3>Qué puede torcer la comparación en {tema.nombre.toLowerCase()}</h3>
-        <ul class="cuidado">{tema.cuidado.map((c) => <li key={c}>{c}</li>)}</ul>
+        <Dichos lista={tema.cuidado} />
         <details><summary>Ver la tabla completa</summary><div class="desborde" tabIndex={0} role="region" aria-label={`Gasto y resultados en ${tema.nombre.toLowerCase()}`}><table>
           <thead><tr><th>Provincia</th><th class="n">Gasto {tema.gasto}</th><th class="n">Resultado</th><th class="n">Margen de error</th><th class="n">Sin cobertura médica</th></tr></thead>
           <tbody>{orden.map((f) => <tr key={f.j}><th>{de(f.j).corto}</th><td class="n">{pesos(f.gasto)}</td><td class="n">{f.resultado === null ? "Sin dato" : tema.valor(f.resultado)}</td><td class="n">{f.resultado === null ? "" : `±${decimal(f.margen)}`}</td><td class="n">{decimal(f.sinCobertura)}%</td></tr>)}</tbody>
@@ -76,6 +78,7 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
         <h2 id="condiciones">Cómo se vive: agua, cloacas e internet</h2>
         <p class="suave">Viviendas que tienen cada servicio, según el Censo 2022. No lo cruzamos con el gasto porque depende de décadas de obras de la Nación, las provincias y los municipios.</p>
         <Anillos condiciones={condiciones} j={j} />
+        <Fuente ids={["vivienda"]} />
       </section>
     </>
   );

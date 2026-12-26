@@ -321,4 +321,13 @@ dd small { font-weight: 400; font-size: 0.9rem; }
 .tira .propia { fill: var(--t0); stroke-width: 2; }
 .tira p { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--tinta-2); }
 @media (max-width: 56rem) { .temas { grid-template-columns: minmax(0, 1fr); } }
+.fuente { font-size: 0.8rem; color: var(--tinta-2); max-width: none; }
+.segun { font-size: 0.85em; }
+.segun::before { content: "("; } .segun::after { content: ")"; }
+.fuentes ul { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 0.9rem 1.75rem; }
+.fuentes li { display: grid; align-content: start; font-size: 0.9rem; line-height: 1.35; }
+.fuentes li > a { font-weight: 650; }
+.fuentes li span { color: var(--tinta-2); font-size: 0.85rem; }
+#verificar > * + * { margin-top: 0.75rem; }
+#verificar caption { text-align: left; font-weight: 750; padding-block: 0.4rem; }
 .llamado { padding: 1.6rem 1.75rem; }

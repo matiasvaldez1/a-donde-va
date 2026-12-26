@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { ARCHIVOS, type ArchivoId } from "./fuentes";
 import { SERIES } from "./rubros";
 import type { Condicion, Cruce, TemaId } from "./temas";
 import type { Aviso, Estado, Jurisdiccion, Medida, Paquete, Serie } from "./tipos";
@@ -14,6 +15,16 @@ function filas(nombre: string): Record<string, string>[] {
   );
   return resto.map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i]])));
 }
+
+/** Copia guardada de cada archivo oficial. Corta la compilación si un enlace del sitio no es el del archivo que se usó. */
+export const copias: Record<ArchivoId, { archivo: string; url: string; descargado: string }> = JSON.parse(readFileSync(`${CARPETA}/crudos/manifiesto.json`, "utf8"));
+for (const [id, f] of Object.entries(ARCHIVOS)) {
+  if (copias[id as ArchivoId]?.url.replace("&download=1", "") !== f.url) throw new Error(`El enlace de ${id} no coincide con el manifiesto`);
+}
+/** Hoja y celda de cada monto en la planilla oficial. */
+export const celdas = new Map(filas("montos.csv").map((m) => [`${m.planilla}/${m.concepto}/${m.jurisdiccion}/${m.anio}`,
+  { monto: m.monto_millones === "" ? null : Number(m.monto_millones), fuente: m.fuente as "serie_funcion" | "serie_economica", hoja: m.hoja, celda: m.celda }]));
+export const paginaPoblacion = new Map(filas("poblacion.csv").map((p) => [p.jurisdiccion, p.pagina_pdf]));
 
 const SIGLAS: Record<string, string> = {
   caba: "CABA", "buenos-aires": "BA", catamarca: "CAT", cordoba: "CBA", corrientes: "COR", chaco: "CHA", chubut: "CHU",

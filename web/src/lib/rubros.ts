@@ -37,7 +37,7 @@ export const GRUPOS: Grupo[] = [
     id: "destino", titulo: "A qué va", corto: "A qué va", verbo: "gasta",
     rubros: [
       f("educacion_cultura", "Educación", "Educación y cultura", 1, "Escuelas, docentes, universidades provinciales y cultura."),
-      f("seguridad_social", "Jubilaciones", "Jubilaciones y pensiones", 2, "Cajas previsionales de la provincia. Es cero donde la caja pasó a la Nación."),
+      f("seguridad_social", "Jubilaciones", "Jubilaciones y pensiones", 2, "Cajas previsionales de la provincia. Pesan poco o nada donde la caja pasó a la Nación."),
       f("salud", "Salud", "Salud", 3, "Hospitales, centros de salud y programas sanitarios."),
       f("ciudad", "Vivienda y agua", "Vivienda, agua y servicios urbanos", 4, "Fuera de CABA, buena parte de estos servicios está a cargo de los municipios, que acá no se cuentan.",
         [["vivienda_urbanismo", "Vivienda y urbanismo"], ["agua_alcantarillado", "Agua y cloacas"], ["otros_servicios_urbanos", "Otros servicios urbanos"]]),

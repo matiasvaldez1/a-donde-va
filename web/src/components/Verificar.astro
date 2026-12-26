@@ -1,0 +1,30 @@
+---
+import { celdas, paginaPoblacion } from "../lib/datos";
+import { ARCHIVOS } from "../lib/fuentes";
+import { GRUPOS, TOTAL_GASTO, TOTAL_INGRESOS } from "../lib/rubros";
+import { ruta } from "../lib/sitio";
+interface Props { jid: string; anio: number }
+const { jid, anio } = Astro.props;
+const monto = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const grupos = GRUPOS.map((g) => ({
+  titulo: g.titulo,
+  filas: [
+    ...g.rubros.flatMap((r) => r.partes?.map((p) => ({ nombre: p.nombre, concepto: p.id, planilla: r.planilla })) ?? [{ nombre: r.nombre, concepto: r.conceptos[0], planilla: r.planilla }]),
+    ...(g.id === "destino" ? [{ nombre: TOTAL_GASTO.nombre, concepto: "total", planilla: "funcion" }] : []),
+    ...(g.id === "ingresos" ? [{ nombre: TOTAL_INGRESOS.nombre, concepto: "ingresos_totales", planilla: "economica" }] : []),
+  ].map((f) => ({ ...f, ...celdas.get(`${f.planilla}/${f.concepto}/${jid}/${anio}`)! })),
+}));
+const pagina = paginaPoblacion.get(jid);
+---
+<details id="verificar">
+  <summary>Verificá vos cada monto de {anio}, celda por celda</summary>
+  <p>Bajá la planilla oficial, abrí la hoja y buscá la celda. Los montos están en millones de pesos de {anio}, tal como los publica el Ministerio de Economía.{pagina && <> La población está en la <a href={`${ARCHIVOS.poblacion.url}#page=${pagina}`}>página {pagina} del PDF del INDEC</a>.</>}</p>
+  {grupos.map((g) => (
+    <div class="desborde" tabindex="0" role="region" aria-label={`Celdas de ${g.titulo}`}><table>
+      <caption>{g.titulo}</caption>
+      <thead><tr><th>Rubro</th><th class="n">Millones de pesos</th><th>Planilla</th><th>Hoja</th><th>Celda</th></tr></thead>
+      <tbody>{g.filas.map((f) => <tr data-celda={`${f.fuente}/${f.celda}`}><th>{f.nombre}</th><td class="n">{f.monto === null ? "Sin dato" : monto.format(f.monto)}</td><td><a href={ARCHIVOS[f.fuente].url}>{ARCHIVOS[f.fuente].corto}</a></td><td>{f.hoja}</td><td>{f.celda}</td></tr>)}</tbody>
+    </table></div>
+  ))}
+  <p>Los demás años están en <a href={ruta("/datos/montos.csv")} download>montos.csv</a>, también con hoja y celda.</p>
+</details>

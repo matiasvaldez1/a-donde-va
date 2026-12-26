@@ -275,6 +275,34 @@ await prueba("en las tasas de muertes, arriba es mejor", async (pag) => {
   await pag.locator('.provincia[data-j="corrientes"]').dispatchEvent("click");
   assert.equal(await pag.inputValue("#provincia"), "corrientes");
 });
+const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
+await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
+  for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {
+    await pag.goto(raiz + r);
+    await listo(pag);
+    await pag.waitForFunction(() => !document.querySelector(".cargando"));
+    assert.ok((await externos(pag, ".fuentes li > a")).length >= 3, r);
+    const sueltos = await pag.$$eval(".panel", (ps) => ps.filter((x) => x.querySelector("svg:not(.atencion)") && !x.querySelector(".fuente a")).map((x) => x.textContent.slice(0, 60)));
+    assert.deepEqual(sueltos, [], r);
+  }
+  await pag.goto(raiz + "/provincia/salta/");
+  await listo(pag);
+  await pag.locator('label:has-text("De dónde sale")').click();
+  assert.ok((await externos(pag, "section:has(#cien) .fuente a"))[0].includes("serie_aif"));
+});
+await prueba("las celdas para verificar son las de la planilla", async (pag) => {
+  const montos = new Map(readFileSync("../datos/procesados/montos.csv", "utf8").trimEnd().split("\n").map((l) => l.split(",")).map((m) => [`${m[0]}/${m[1]}/${m[6]}/${m[8]}`, m]));
+  for (const j of jids) {
+    await pag.goto(`${raiz}/provincia/${j}/`);
+    const vistas = await pag.$$eval("#verificar [data-celda]", (trs) => trs.map((x) => [x.dataset.celda, x.cells[1].textContent, x.cells[3].textContent]));
+    assert.ok(vistas.length > 35, j);
+    for (const [c, monto, hoja] of vistas) {
+      const m = montos.get(`${j}/${j === "la-pampa" ? 2024 : 2025}/${c}`);
+      assert.ok(m && m[7] === hoja, `${j} ${c}`);
+      assert.equal(monto, Number(m[4]).toLocaleString("es-AR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), `${j} ${c}`);
+    }
+  }
+}, { javaScriptEnabled: false });
 await prueba("sin JavaScript las fichas muestran sus datos", async (pag) => {
   await pag.goto(`${raiz}/provincia/formosa/`);
   assert.ok((await pag.textContent(".grande")).startsWith("$4.383.133"));

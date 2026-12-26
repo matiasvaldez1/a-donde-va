@@ -3,6 +3,7 @@ import { pesos, redondeado } from "../lib/formato";
 import { GRUPOS, TOTAL_GASTO } from "../lib/rubros";
 import type { Paquete } from "../lib/tipos";
 import { Atencion, Elegir } from "./Controles";
+import { Fuente, Segun } from "./Fuente";
 import Mapa from "./Mapa";
 
 const DESTINO = GRUPOS[0];
@@ -33,7 +34,7 @@ export default function Inicio({ p, base }: { p: Paquete; base: string }) {
           </ul>
           <p class="cartel-pie"><b>{pesos(p.series.total[j].habitante[i]!)}</b> por habitante en el año</p>
         </div>
-        {j === "caba" && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que su gasto incluye servicios que en otros lados pagan los municipios.</span></p>}
+        {j === "caba" && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que su gasto incluye servicios que en otros lados pagan los municipios. <Segun id="constitucion_caba" /></span></p>}
         {i !== u && <p class="aviso"><Atencion /><span>{yo.corto} no publicó la información completa de {p.anios[u]}. El cartel muestra {p.anios[i]}.</span></p>}
         <div class="acciones">
           <a class="boton principal" href={`${base}/provincia/${j}/`}>Ver {yo.corto} a fondo</a>
@@ -45,6 +46,7 @@ export default function Inicio({ p, base }: { p: Paquete; base: string }) {
           {MAPA.map((x) => <label key={x.id}><input type="radio" name="mapa" value={x.id} checked={x.id === rubro} onChange={() => setRubro(x.id)} /><span>{x.corto}</span></label>)}
         </fieldset>
         <Mapa js={js} valores={js.map((x) => p.series[rubro][x.id].habitante[u])} elegida={j} alElegir={setJ} formato={pesos} titulo={`${r.nombre} por habitante en ${p.anios[u]}`} />
+        <Fuente ids={["serie_funcion", "poblacion", "mapa"]} propio />
       </div>
     </div>
   );

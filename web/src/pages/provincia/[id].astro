@@ -1,13 +1,19 @@
 ---
 import Pagina from "../../layouts/Pagina.astro";
+import Fuentes from "../../components/Fuentes.astro";
 import Limites from "../../components/Limites.astro";
+import Verificar from "../../components/Verificar.astro";
 import Consigue from "../../ui/Consigue";
 import Ficha from "../../ui/Ficha";
 import { anios, condiciones, cruces, jurisdicciones, paquete, poblacion, series, ultimoAnio } from "../../lib/datos";
 import { pesos } from "../../lib/formato";
+import { GASTO, type FuenteId } from "../../lib/fuentes";
+import { TEMAS } from "../../lib/temas";
 import { ruta } from "../../lib/sitio";
 export const getStaticPaths = () => jurisdicciones.map((j) => ({ params: { id: j.id }, props: { j } }));
 const { j } = Astro.props;
+const ids = [...new Set<FuenteId>([...GASTO, ...TEMAS.flatMap((t) => t.fuentes), "vivienda"])];
+const documentos = [...new Set<FuenteId>([...TEMAS.flatMap((t) => t.cuidado.flatMap((c) => (c.fuente && c.fuente !== "matricula" ? [c.fuente] : []))), "municipios", "zona", ...(j.id === "caba" ? ["constitucion_caba" as const] : [])])];
 const i = ultimoAnio(j.id);
 const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)).map((a) => [a, poblacion.get(`${j.id}/${a}`)!]));
 ---
@@ -16,4 +22,5 @@ const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)
   <Ficha client:load propio={paquete({ jids: [j.id] })} jid={j.id} base={ruta("")} inicio={i} poblacion={pob} />
   <Consigue yo={j} js={jurisdicciones} cruces={cruces} condiciones={condiciones} base={ruta("")} />
   <Limites caba={j.id === "caba"} />
+  <Fuentes ids={ids} documentos={documentos}><Verificar jid={j.id} anio={anios[i]} /></Fuentes>
 </Pagina>

@@ -1,6 +1,7 @@
 import { TEMAS, type Condicion, type Cruce, type Tema, type TemaId } from "../lib/temas";
 import type { Jurisdiccion } from "../lib/tipos";
 import { Atencion } from "./Controles";
+import { Dichos, Fuente } from "./Fuente";
 import { Anillos, Lectura, Parecidas } from "./Lectura";
 
 interface Props { yo: Jurisdiccion; js: Jurisdiccion[]; cruces: Record<TemaId, Cruce[]>; condiciones: Condicion[]; base: string }
@@ -34,8 +35,9 @@ function TarjetaTema({ tema, filas, yo, js, base }: { tema: Tema; filas: Cruce[]
         <Tira filas={filas.filter((f) => f.resultado !== null)} fila={fila} valor={(c) => c.resultado!} invertir={!tema.masEsMejor} extremos={["Peor resultado", "Mejor resultado"]} />
         <Parecidas fila={fila} js={js} />
       </>}
-      <details class="chico"><summary>Qué puede torcer esta comparación</summary><ul class="cuidado">{tema.cuidado.map((c) => <li key={c}>{c}</li>)}</ul></details>
+      <details class="chico"><summary>Qué puede torcer esta comparación</summary><Dichos lista={tema.cuidado} /></details>
       <p><a href={`${base}/resultados/?t=${tema.id}&j=${yo.id}`}>Ver {tema.nombre.toLowerCase()} en todas las provincias</a></p>
+      <Fuente ids={tema.fuentes} propio />
     </article>
   );
 }
@@ -53,6 +55,7 @@ export default function Consigue({ yo, js, cruces, condiciones, base }: Props) {
         <h2 id="condiciones">Cómo se vive: agua, cloacas e internet</h2>
         <p class="suave">Viviendas que tienen cada servicio, según el Censo 2022. No lo cruzamos con el gasto porque depende de décadas de obras de la Nación, las provincias y los municipios.</p>
         <Anillos condiciones={condiciones} j={yo.id} />
+        <Fuente ids={["vivienda"]} />
       </section>
     </>
   );

@@ -4,6 +4,7 @@ import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas } from "./Controles";
 import Franja from "./Franja";
+import { Fuente, Segun } from "./Fuente";
 import { usePaquete } from "./ganchos";
 import Lineas from "./Lineas";
 import Lista from "./Lista";
@@ -38,6 +39,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
   const mio = s[medida][i];
   const suyo = completo?.series[activo.id][contra][medida][i] ?? null;
   const t = p.series.total[jid];
+  const planilla = activo.planilla === "funcion" ? "serie_funcion" : "serie_economica";
 
   return (
     <>
@@ -54,7 +56,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
         </div>
       </section>
 
-      {jid === "caba" && <p class="aviso"><Atencion /><span><strong>CABA también hace de municipio.</strong> Su gasto incluye limpieza, alumbrado, plazas y calles, que en las provincias suelen pagar los municipios.</span></p>}
+      {jid === "caba" && <p class="aviso"><Atencion /><span><strong>CABA también hace de municipio.</strong> Su gasto incluye limpieza, alumbrado, plazas y calles, que en las provincias suelen pagar los municipios. <Segun id="constitucion_caba" /></span></p>}
       {inicio < p.anios.length - 1 && <p class="aviso"><Atencion /><span><strong>No hay datos de {p.anios.at(-1)}.</strong> Arrancamos en {p.anios[inicio]}. No conviene compararlo en pesos con {p.anios.at(-1)}, porque hubo inflación en el medio.</span></p>}
 
       <section class="panel" aria-labelledby="cien">
@@ -73,6 +75,8 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
           <Lista p={p} jid={jid} i={i} rubros={grupo.rubros} activo={rid} resaltado={resaltado} alResaltar={setResaltado} alElegir={elegir} />
         </div>
         <Citas avisos={p.avisos.filter((a) => a.jurisdiccion === jid && a.anio === anio)} js={[yo]} />
+        <Fuente ids={[gid === "destino" ? "serie_funcion" : "serie_economica"]} propio />
+        <p class="chico"><a href="#verificar">Verificar cada monto en la planilla oficial</a></p>
       </section>
 
       <div class="dos">
@@ -87,6 +91,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
             }</strong> {otra.corto}{hayPob ? " por habitante" : " de cada $100"}.</p>}
             {(contra === "caba" || jid === "caba") && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que paga servicios que en las provincias no están en esta cuenta.</span></p>}
           </> : <p class="cargando">{carga === "error" ? "No se pudieron cargar las demás provincias. Recargá la página." : "Cargando las demás provincias…"}</p>}
+          <Fuente ids={hayPob ? [planilla, "poblacion"] : [planilla]} propio />
         </section>
         <section class="panel" aria-labelledby="evolucion">
           <h2 id="evolucion">{activo.nombre}: año por año</h2>
@@ -95,6 +100,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
             lineas={[{ sigla: yo.sigla, nombre: yo.corto, trazo: 0, valores: s.real, estados: s.estado }]} />
           {bruscos.length > 0 && <p class="aviso"><Atencion /><span><strong>Cambio brusco en {bruscos.join(", ")}.</strong> Puede ser real o que el gasto se haya anotado en otro rubro. La fuente no lo aclara.</span></p>}
           <p class="chico suave">Las diferencias menores a 6% entran en el margen de error del ajuste por inflación.</p>
+          <Fuente ids={[planilla, "ipc"]} propio />
         </section>
       </div>
     </>

@@ -1,10 +1,23 @@
 ---
+import Fuentes from "../components/Fuentes.astro";
 import Pagina from "../layouts/Pagina.astro";
-import { avisos, cambios, deflactor, jurisdicciones } from "../lib/datos";
+import { avisos, cambios, copias, cruces, deflactor, jurisdicciones } from "../lib/datos";
 import { DESCARGAS } from "../lib/descargas";
+import { ARCHIVOS, DOCUMENTOS, type FuenteId } from "../lib/fuentes";
 import { REPO, ruta } from "../lib/sitio";
 import { decimal } from "../lib/formato";
 const nombre = new Map(jurisdicciones.map((j) => [j.id, j.corto]));
+const anuales = Object.entries(copias as Record<string, { archivo: string; url: string }>).filter(([id]) => id.startsWith("anual_"));
+/** Correlación entre provincias: 0 es ninguna relación; 1 o -1, relación total. */
+function correlacion(a: number[], b: number[]) {
+  const [ma, mb] = [a, b].map((v) => v.reduce((t, x) => t + x, 0) / v.length);
+  const suma = (f: (i: number) => number) => a.reduce((t, _, i) => t + f(i), 0);
+  return suma((i) => (a[i] - ma) * (b[i] - mb)) / Math.sqrt(suma((i) => (a[i] - ma) ** 2) * suma((i) => (b[i] - mb) ** 2));
+}
+const dec = new Intl.NumberFormat("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const muertes = cruces.salud.map((c) => c.resultado!);
+const conCobertura = dec.format(correlacion(cruces.salud.map((c) => c.sinCobertura), muertes));
+const conGasto = dec.format(correlacion(cruces.salud.map((c) => c.gasto), muertes));
 const EFECTO: Record<string, string> = { estimado: "Estimado, total o parcialmente", indeterminado: "No aclara qué años", faltante: "Sin dato", informativo: "Aclaración" };
 const agrupados = Object.values(avisos.reduce<Record<string, { cita: string; url: string; efecto: string; anios: Set<number>; js: Set<string> }>>((t, a) => {
   const g = (t[a.cita + a.url] ??= { cita: a.cita, url: a.url, efecto: a.efecto, anios: new Set(), js: new Set() });
@@ -35,25 +48,31 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
   <section class="texto">
     <h2 id="cruces">Cómo cruzamos gasto y resultados</h2>
     <ul>
-      <li><strong>Por qué no un ranking:</strong> los resultados dependen mucho de la situación social. Entre provincias, la mortalidad infantil acompaña más a la falta de cobertura médica que al gasto en salud. Ordenarlas a todas premiaría a las más ricas.</li>
+      <li><strong>Por qué no un ranking:</strong> los resultados dependen mucho de la situación social. Entre provincias, la mortalidad infantil acompaña más a la falta de cobertura médica (correlación de {conCobertura}) que al gasto en salud ({conGasto}). Es un cálculo propio con las 24 jurisdicciones. Ordenarlas a todas premiaría a las más ricas.</li>
       <li><strong>Con quién se compara:</strong> con las cinco provincias de proporción más parecida de personas sin obra social ni prepaga, según el Censo 2022. Tomamos el valor del medio de esas cinco.</li>
       <li><strong>Cuándo decimos que hay diferencia:</strong> en gasto, si supera el 10%. En homicidios y mortalidad infantil, si supera el margen de error estadístico del 95%. En Aprender, si supera 3 puntos, un límite que fijamos nosotros.</li>
       <li><strong>Cuándo decimos que obtiene más sin gastar más:</strong> solo si los resultados son claramente mejores con un gasto igual o menor, y eso se mantiene al comparar con cuatro y con seis provincias.</li>
-      <li><strong>Qué dejamos afuera:</strong> los robos, porque dependen de cuánto se denuncia, y Aprender 2024 de secundaria, porque la base pública no reproduce la cifra oficial de Matemática.</li>
+      <li><strong>Qué dejamos afuera:</strong> los robos, porque <a href={DOCUMENTOS.victimizacion.url}>muchos delitos no se denuncian</a>, y Aprender 2024 de secundaria, porque la base pública no reproduce la cifra oficial de Matemática.</li>
     </ul>
   </section>
   <section class="texto">
     <h2>Qué hay que tener en cuenta</h2>
     <ul>
       <li>Para que los gráficos se lean, juntamos rubros chicos, como «Vivienda, agua y servicios urbanos» o «Deuda y otros». En la ficha, al tocarlos se ven sus partes. Las descargas traen todo por separado.</li>
-      <li>El mapa usa los límites provinciales del Instituto Geográfico Nacional, simplificados. No dibuja la Antártida Argentina por una cuestión de escala.</li>
+      <li>El mapa usa los límites provinciales del <a href={DOCUMENTOS.mapa.url}>Instituto Geográfico Nacional</a>, simplificados. No dibuja la Antártida Argentina por una cuestión de escala.</li>
       <li>Son cifras provisorias de la administración pública no financiera de cada provincia. No incluyen el gasto propio de los municipios, y la Nación puede revisarlas.</li>
       <li>El destino del gasto y su forma vienen de dos planillas distintas. En 2024 sus totales difieren en 17 jurisdicciones, hasta 3,75% en Tucumán. Nunca las mezclamos en una misma cuenta.</li>
       <li>Un $0 es lo que informó la fuente en ese rubro. Puede haber gasto registrado en otro rubro u otro nivel de gobierno.</li>
       <li>Una provincia puede cambiar el rubro en el que anota un gasto. CABA, por ejemplo, informó $0 en otros servicios urbanos en 2017 y 2018, y más de $10 de cada $100 en 2019. Cuando el peso de un rubro cambia así de un año al otro, el sitio lo avisa junto al gráfico.</li>
+      <li>Las jubilaciones provinciales pesan poco o nada donde la <a href={DOCUMENTOS.cajas.url}>caja pasó a la Nación</a>. Ahí las paga ANSES.</li>
       <li>«Sin dato» significa que la provincia no publicó la información completa. No es un cero.</li>
     </ul>
   </section>
+  <Fuentes ids={Object.keys(ARCHIVOS) as FuenteId[]} documentos={Object.keys(DOCUMENTOS) as FuenteId[]}>
+    <details><summary>Planillas anuales con las que controlamos las series</summary>
+      <ul>{anuales.map(([id, a]) => <li><a href={a.url}>{id.includes("funcion") ? "Gasto por finalidad y función" : "Ahorro, inversión y financiamiento"}, {id.slice(-4)}</a></li>)}</ul>
+    </details>
+  </Fuentes>
   <section>
     <h2>Lo que advierte la fuente</h2>
     <p>Citas textuales de las planillas oficiales.</p>

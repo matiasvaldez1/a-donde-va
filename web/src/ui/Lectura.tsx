@@ -1,12 +1,13 @@
 import { decimal } from "../lib/formato";
 import { leerCruce, type Condicion, type Cruce, type Tema } from "../lib/temas";
 import type { Jurisdiccion } from "../lib/tipos";
+import { Segun } from "./Fuente";
 
 const CONDICIONES = [["agua_red", "Agua de red"], ["cloaca", "Cloacas"], ["internet", "Internet"]] as const;
 
 export function Lectura({ fila, tema }: { fila: Cruce; tema: Tema }) {
   const lectura = leerCruce(fila, tema);
-  if (!lectura) return <p><strong>Sin dato representativo.</strong> En Aprender 2025 participó el 23% de los alumnos de Neuquén, y la Secretaría de Educación no publicó sus resultados. <a href="https://argentinosporlaeducacion.org/informe/aprender-2025-resultados-de-6-grado-para-la-primaria-argentina/">Ver el informe</a></p>;
+  if (!lectura) return <p><strong>Sin dato representativo.</strong> En Aprender 2025 participó el 23,2% de los alumnos de Neuquén. El informe oficial aclara que no alcanza para sacar conclusiones sobre la provincia. <Segun id="aprender_informe" /></p>;
   return (
     <>
       <p class={`sentencia ${fila.rinde === "mas" ? "buena" : fila.rinde === "menos" ? "mala" : ""}`}>{lectura.veredicto}</p>
