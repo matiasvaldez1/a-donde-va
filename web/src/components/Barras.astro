@@ -1,0 +1,8 @@
+---
+import { cada100 } from "../lib/formato";
+interface Props { filas: { id: string; nombre: string; valor: number }[]; max: number }
+const { filas, max } = Astro.props;
+---
+<ul class="barras">
+  {filas.map((f) => <li data-municipal={f.id}><span>{f.nombre}</span><i style={`--v: ${(100 * f.valor) / max}%`} /><b>{cada100(f.valor)}</b></li>)}
+</ul>

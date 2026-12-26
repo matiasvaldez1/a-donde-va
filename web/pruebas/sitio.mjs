@@ -298,7 +298,7 @@ await prueba("la portada lleva a un rubro y la verificación se abre sola", asyn
   await pag.waitForSelector("#verificar[open] table");
 });
 await prueba("nada para tocar mide menos de 44 px en el celular", async (pag) => {
-  for (const r of ["/", "/provincia/salta/", "/comparar/?j=caba,salta", "/resultados/"]) {
+  for (const r of ["/", "/provincia/salta/", "/provincia/buenos-aires/", "/comparar/?j=caba,salta", "/resultados/"]) {
     await pag.goto(raiz + r);
     await listo(pag);
     await pag.waitForFunction(() => !document.querySelector(".cargando"));
@@ -306,12 +306,13 @@ await prueba("nada para tocar mide menos de 44 px en el celular", async (pag) =>
     assert.deepEqual(chicos, [], r);
   }
 }, { viewport: { width: 360, height: 780 } });
+// Buenos Aires tiene una sección más, la de sus municipios
 await prueba("la ficha es corta en el celular y completa en la compu", async (pag) => {
   for (const j of jids) {
     await ficha(pag, j);
     await pag.waitForFunction(() => !document.querySelector(".cargando"));
     const alto = await pag.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    assert.ok(alto < 8.5, `${j}: ${alto.toFixed(1)} pantallas`);
+    assert.ok(alto < (j === "buenos-aires" ? 9 : 8.5), `${j}: ${alto.toFixed(1)} pantallas`);
   }
   assert.ok(await pag.isVisible("#frente") && !(await pag.isVisible("#evolucion")));
   await pag.check('input[value="evolucion"]');
@@ -378,6 +379,16 @@ await prueba("las celdas para verificar son las de la planilla", async (pag) => 
     }
   }
 }, { javaScriptEnabled: false });
+await prueba("los municipios bonaerenses van aparte y con las cifras del informe", async (pag) => {
+  const mun = readFileSync("../datos/procesados/municipios_buenos_aires.csv", "utf8").trimEnd().split("\n").map((l) => l.split(",")).filter((m) => m[1] === "2025" && !["total", "servicios_sociales"].includes(m[0]));
+  await pag.goto(`${raiz}/provincia/buenos-aires/`);
+  const vistas = Object.fromEntries(await pag.$$eval("[data-municipal]", (ls) => ls.map((l) => [l.dataset.municipal, l.querySelector("b").textContent])));
+  assert.deepEqual(vistas, Object.fromEntries(mun.map((m) => [m[0], dos(m[3])])));
+  assert.ok((await pag.textContent("section:has(#municipios)")).includes("$666.940 por habitante"));
+  assert.ok((await externos(pag, "section:has(#municipios) .fuente a"))[0].includes("ec.gba.gov.ar"));
+  await pag.goto(`${raiz}/provincia/salta/`);
+  assert.equal(await pag.$("#municipios"), null);
+}, { javaScriptEnabled: false });
 await prueba("sin JavaScript las fichas muestran sus datos", async (pag) => {
   await pag.goto(`${raiz}/provincia/formosa/`);
   assert.ok((await pag.textContent(".grande")).startsWith("$4.383.133"));
@@ -409,7 +420,7 @@ await prueba("las imágenes para redes están al día", async () => {
 });
 
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const PAGINAS = ["/", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", "/provincia/caba/", "/provincia/la-pampa/", "/resultados/", "/metodologia/"];
+const PAGINAS = ["/", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", "/provincia/buenos-aires/", "/provincia/caba/", "/provincia/la-pampa/", "/resultados/", "/metodologia/"];
 for (const [tema, ancho] of [["light", 1200], ["dark", 1200], ["light", 360], ["dark", 360]]) {
   await prueba(`accesibilidad y ancho: ${tema}, ${ancho}px`, async (pag) => {
     for (const p of PAGINAS) {

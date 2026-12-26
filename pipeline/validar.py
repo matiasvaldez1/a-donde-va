@@ -5,6 +5,7 @@ import json
 import statistics
 import sys
 
+from . import municipios as mun
 from . import resultados as res
 from .calcular import ANIO_BASE, calcular, denominadores
 from .catalogo import ANIOS, ANIOS_POBLACION, CONCEPTOS, CRUDOS, FUENTES, JURISDICCIONES, PROCESADOS, TOTAL
@@ -210,6 +211,24 @@ def resultados():
     return errores
 
 
+def municipios():
+    """El cuadro municipal cierra y reproduce los porcentajes que publica el informe."""
+    with open(PROCESADOS / "municipios_buenos_aires.csv", newline="", encoding="utf-8") as f:
+        if list(csv.DictReader(f)) != [{k: str(v) for k, v in r.items()} for r in mun.filas()]:
+            return ["municipios_buenos_aires.csv está desactualizado: correr pipeline.municipios"]
+    cuadro, errores = mun.leer(), []
+    for a in mun.ANIOS:
+        v = {c: cuadro[c, a][0] for c, _ in mun.FUNCIONES}
+        sociales = sum(v[c] for c in mun.SOCIALES)
+        total = sum(x for c, x in v.items() if c not in mun.SOCIALES and c != "total")
+        # montos publicados sin decimales: cada sumando puede arrastrar medio millón
+        errores += [f"municipios {a}: {n} suman {s} y el informe dice {v[c]}"
+                    for n, s, c in (("los servicios sociales", sociales, "servicios_sociales"), ("las finalidades", total, "total")) if abs(s - v[c]) > 5]
+        errores += [f"municipios {a} {c}: el peso no coincide con el publicado"
+                    for c, _ in mun.FUNCIONES if abs(100 * v[c] / v["total"] - cuadro[c, a][1]) > 0.06]
+    return errores
+
+
 def hashes():
     manifiesto = json.loads((CRUDOS / "manifiesto.json").read_text())
     errores = []
@@ -234,6 +253,7 @@ def main():
         ("avisos citados textualmente", citas()),
         ("indicadores calculados", indicadores()),
         ("resultados y cruces", resultados()),
+        ("municipios bonaerenses", municipios()),
     ]
     for nombre, errores in controles:
         print(("ok     " if not errores else "FALLA  ") + nombre)

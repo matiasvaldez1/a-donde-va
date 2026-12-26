@@ -21,6 +21,7 @@ export const ARCHIVOS = {
   delitos: { corto: "Seguridad, SNIC", nombre: "Delitos por provincia, Sistema Nacional de Información Criminal", organismo: "Ministerio de Seguridad de la Nación", url: "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-provincias.csv", para: "Los homicidios" },
   cobertura_salud: { corto: "Censo 2022, cobertura de salud", nombre: "Población por tipo de cobertura de salud, Censo 2022", organismo: "INDEC", url: INDEC + "poblacion/c2022_tp_salud_c1.xlsx", para: "Qué provincias son parecidas" },
   vivienda: { corto: "Censo 2022, vivienda", nombre: "Condiciones habitacionales, Censo 2022", organismo: "INDEC", url: INDEC + "poblacion/cnphv2022_condiciones_habitacionales.xlsx", para: "Agua, cloacas e internet" },
+  municipios_ba: { corto: "Economía bonaerense, Anexo II", nombre: "Evolución de las Finanzas Municipales 2016-2025", organismo: "Ministerio de Economía de la Provincia de Buenos Aires", url: "https://www.ec.gba.gov.ar/areas/Sub_Politica_Coord_Eco/CoordMunicipal/informe/Evoluci%C3%B3n%20de%20las%20Finanzas%20Municipales%202016%20%E2%80%93%202025.pdf", para: "En qué gastan los municipios bonaerenses" },
 } satisfies Record<string, Fuente>;
 export type ArchivoId = keyof typeof ARCHIVOS;
 

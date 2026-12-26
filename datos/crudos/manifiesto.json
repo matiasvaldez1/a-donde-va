@@ -215,5 +215,12 @@
     "organismo": "INDEC, Censo 2022",
     "sha256": "9c2e7ab1faf697fd6dff569410e29428913a8cb2e6cadd66e20f64a6a5d56b0f",
     "descargado": "2026-12-26T15:12:02+00:00"
+  },
+  "municipios_ba": {
+    "archivo": "municipios_buenos_aires.pdf",
+    "url": "https://www.ec.gba.gov.ar/areas/Sub_Politica_Coord_Eco/CoordMunicipal/informe/Evoluci%C3%B3n%20de%20las%20Finanzas%20Municipales%202016%20%E2%80%93%202025.pdf",
+    "organismo": "Economía bonaerense",
+    "sha256": "9832f4c71c66d361693b14b1b962e487ddfe647b7054de3ea0b0c463d3f53d31",
+    "descargado": "2026-12-26T19:27:14+00:00"
   }
 }

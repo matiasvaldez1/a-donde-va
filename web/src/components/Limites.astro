@@ -1,12 +1,14 @@
 ---
 import { Segun } from "../ui/Fuente";
-const { caba = true } = Astro.props;
+const { caba = true, municipios = false } = Astro.props;
 ---
 <section class="limites" aria-labelledby="limites">
   <h2 id="limites">Antes de sacar conclusiones</h2>
   <ul>
     <li><strong>Gastar más no es gestionar mejor.</strong> Los gráficos de gasto muestran la plata, no la calidad de las escuelas, los hospitales o las calles.</li>
-    <li><strong>Faltan los municipios.</strong> Se ocupan, por ejemplo, de la recolección de residuos y de obras urbanas, y su gasto propio no está. <Segun id="municipios" /></li>
+    {municipios
+      ? <li><strong>Los municipios van aparte.</strong> Los gráficos de la provincia no incluyen su gasto. <a href="#municipios">Ver en qué gastan</a></li>
+      : <li><strong>Faltan los municipios.</strong> Se ocupan, por ejemplo, de la recolección de residuos y de obras urbanas, y su gasto propio no está. <Segun id="municipios" /></li>}
     {caba && <li><strong>CABA es provincia y municipio a la vez.</strong> Por eso su gasto incluye más servicios. <Segun id="constitucion_caba" /></li>}
     <li><strong>No todo cuesta igual.</strong> Los sueldos docentes, por ejemplo, tienen adicionales por zona en la Patagonia. <Segun id="zona" /> El ajuste por inflación es nacional.</li>
   </ul>

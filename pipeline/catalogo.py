@@ -48,6 +48,8 @@ FUENTES = {
     "delitos": ("resultados/delitos.csv", "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-provincias.csv", "csv", "Ministerio de Seguridad, SNIC"),
     "cobertura_salud": ("resultados/cobertura_salud_2022.xlsx", "https://www.indec.gob.ar/ftp/cuadros/poblacion/c2022_tp_salud_c1.xlsx", "xlsx", "INDEC, Censo 2022"),
     "vivienda": ("resultados/vivienda_2022.xlsx", "https://www.indec.gob.ar/ftp/cuadros/poblacion/cnphv2022_condiciones_habitacionales.xlsx", "xlsx", "INDEC, Censo 2022"),
+    # Gasto municipal, aparte del provincial
+    "municipios_ba": ("municipios_buenos_aires.pdf", "https://www.ec.gba.gov.ar/areas/Sub_Politica_Coord_Eco/CoordMunicipal/informe/Evoluci%C3%B3n%20de%20las%20Finanzas%20Municipales%202016%20%E2%80%93%202025.pdf", "pdf", "Economía bonaerense"),
 }
 
 _FUNCION = {

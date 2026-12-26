@@ -1,0 +1,31 @@
+---
+import Barras from "./Barras.astro";
+import { municipiosBa, poblacion } from "../lib/datos";
+import { millones, pesos } from "../lib/formato";
+import { ARCHIVOS } from "../lib/fuentes";
+import { Atencion } from "../ui/Controles";
+import { Fuente } from "../ui/Fuente";
+const NOMBRES: Record<string, string> = {
+  salud: "Salud", administracion: "Gobierno y administración", obras_urbanismo: "Obras y servicios urbanos", residuos: "Residuos y limpieza",
+  educacion_cultura: "Educación, cultura y deportes", asistencia_social: "Asistencia social", seguridad: "Seguridad", transporte_ambiente: "Transporte, ambiente y comercio",
+  alumbrado: "Alumbrado público", concejo: "Concejos deliberantes", vivienda: "Vivienda", deuda: "Intereses de deuda",
+};
+const anio = Math.max(...municipiosBa.map((m) => m.anio));
+const delAnio = municipiosBa.filter((m) => m.anio === anio);
+const total = delAnio.find((m) => m.concepto === "total")!.monto;
+const filas = delAnio.filter((m) => m.concepto in NOMBRES).map((m) => ({ id: m.concepto, nombre: NOMBRES[m.concepto], valor: m.cada100 })).sort((a, b) => b.valor - a.valor);
+const PRIMEROS = 5;
+const url = ARCHIVOS.municipios_ba.url;
+---
+<section class="panel" aria-labelledby="municipios">
+  <h2 id="municipios">Aparte: en qué gastan los 135 municipios</h2>
+  <p>En {anio} gastaron {millones(total)}, <strong>{pesos((total * 1e6) / poblacion.get(`buenos-aires/${anio}`)!)} por habitante</strong>. Es la suma de todos, no lo que gasta cada uno.</p>
+  <p class="suave">De cada $100 que gastaron, según el <a href={`${url}#page=58`}>cuadro de la página 58</a>:</p>
+  <Barras filas={filas.slice(0, PRIMEROS)} max={filas[0].valor} />
+  <details class="plegable">
+    <summary>Ver los otros {filas.length - PRIMEROS} rubros</summary>
+    <Barras filas={filas.slice(PRIMEROS)} max={filas[0].valor} />
+  </details>
+  <p class="aviso"><Atencion /><span><strong>No lo sumes al gasto de la provincia.</strong> Parte se contaría dos veces: el 48% de los ingresos corrientes municipales viene de la Nación y la Provincia. <a class="segun" href={`${url}#page=23`}>Economía bonaerense, pág. 23</a></span></p>
+  <Fuente ids={["municipios_ba", "poblacion"]} propio />
+</section>

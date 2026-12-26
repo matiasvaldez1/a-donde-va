@@ -107,4 +107,6 @@ const lista = filas("cruces.csv").map((r): Cruce & { tema: TemaId } => ({
 }));
 const delTema = (t: TemaId): Cruce[] => lista.filter((c) => c.tema === t).map(({ tema, ...c }) => c);
 export const cruces: Record<TemaId, Cruce[]> = { educacion: delTema("educacion"), salud: delTema("salud"), seguridad: delTema("seguridad") };
+/** Suma de los 135 municipios bonaerenses. Va aparte: no se suma al gasto de la provincia. */
+export const municipiosBa = filas("municipios_buenos_aires.csv").map((r) => ({ concepto: r.concepto, anio: Number(r.anio), monto: Number(r.monto_millones), cada100: Number(r.de_cada_100) }));
 export const condiciones: Condicion[] = filas("condiciones.csv").map((r) => ({ j: r.jurisdiccion, agua_red: Number(r.agua_red), cloaca: Number(r.cloaca), internet: Number(r.internet) }));

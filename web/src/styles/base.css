@@ -186,6 +186,12 @@ details > summary { cursor: pointer; padding-block: 0.75rem; font-weight: 600; }
 .detalle > * + * { margin-top: 0.4rem; }
 .detalle ul { list-style: none; }
 .detalle ul li { display: flex; justify-content: space-between; gap: 1rem; border: 0; }
+.barras { list-style: none; display: grid; gap: 0.55rem; }
+.barras li { display: grid; grid-template-columns: 16rem minmax(0, 1fr) 3.6rem; gap: 0.9rem; align-items: center; line-height: 1.25; }
+.barras i { height: 0.9rem; border-radius: 4px; background: var(--hundido); overflow: hidden; }
+.barras i::before { content: ""; display: block; height: 100%; width: var(--v); background: var(--t0); }
+.barras + .plegable { margin-top: 0.55rem; }
+.barras b { text-align: right; font-variant-numeric: tabular-nums; }
 .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
 .frase { font-size: 1.1rem; }
 
@@ -363,6 +369,7 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
 }
 @media (max-width: 40rem) {
   .solo-compu { display: none; }
+  .barras li { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr) 3.4rem; gap: 0.6rem; }
   .mapa svg { max-width: 17rem; }
   .fichitas > div { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 0.3rem 1rem; width: calc(100% + 2rem); flex: none; }
   .fichitas > div label { flex: none; }
