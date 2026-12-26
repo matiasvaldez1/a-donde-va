@@ -5,6 +5,8 @@ export const DESCARGAS = [
   ["poblacion", "Población por jurisdicción, con la página del PDF."],
   ["ipc", "Índice de precios nacional, mensual."],
   ["deflactor", "Factor para llevar cada año a pesos de 2025."],
+  ["cruces", "Gasto y resultados en educación, salud y seguridad, con las provincias parecidas y el margen de error."],
+  ["condiciones", "Agua, cloacas, internet y cobertura médica según el Censo 2022."],
   ["conceptos", "Los conceptos y el total que integra cada uno."],
   ["jurisdicciones", "Códigos y nombres."],
 ];

@@ -50,7 +50,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
           <p>{falta ? "No publicó la información completa de este año." : hayPob
             ? <>Gastó {millones(t.total[i]!)} para {numero(poblacion[anio])} personas.</>
             : <>Equivale a {millones(t.real[i]!)} de 2025. El gasto por habitante empieza en 2022.</>}</p>
-          <a class="boton" href={`${base}/comparar/?j=${jid},${contra}&a=${anio}`}>Comparar</a>
+          <span class="acciones"><a class="boton" href={`${base}/resultados/?t=educacion&j=${jid}`}>Qué consigue</a><a class="boton" href={`${base}/comparar/?j=${jid},${contra}&a=${anio}`}>Comparar</a></span>
         </div>
       </section>
 

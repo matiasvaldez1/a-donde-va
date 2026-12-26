@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SERIES } from "./rubros";
+import type { Condicion, Cruce, TemaId } from "./temas";
 import type { Aviso, Estado, Jurisdiccion, Medida, Paquete, Serie } from "./tipos";
 
 const CARPETA = resolve(process.cwd(), "../datos");
@@ -86,3 +87,13 @@ export function ultimoAnio(jid: string) {
   const v = series.total[jid].total;
   return v.findLastIndex((x) => x !== null);
 }
+
+const lista = filas("cruces.csv").map((r): Cruce & { tema: TemaId } => ({
+  tema: r.tema as TemaId, j: r.jurisdiccion, gasto: Number(r.gasto), resultado: r.resultado === "" ? null : Number(r.resultado),
+  margen: Number(r.margen), sinCobertura: Number(r.sin_cobertura), parecidas: r.parecidas ? r.parecidas.split(" ") : [],
+  gastoParecidas: Number(r.gasto_parecidas), resultadoParecidas: Number(r.resultado_parecidas),
+  gasta: Number(r.gasta), obtiene: Number(r.obtiene), rinde: r.rinde as Cruce["rinde"],
+}));
+const delTema = (t: TemaId): Cruce[] => lista.filter((c) => c.tema === t).map(({ tema, ...c }) => c);
+export const cruces: Record<TemaId, Cruce[]> = { educacion: delTema("educacion"), salud: delTema("salud"), seguridad: delTema("seguridad") };
+export const condiciones: Condicion[] = filas("condiciones.csv").map((r) => ({ j: r.jurisdiccion, agua_red: Number(r.agua_red), cloaca: Number(r.cloaca), internet: Number(r.internet) }));

@@ -1,0 +1,73 @@
+tema,jurisdiccion,gasto,resultado,margen,sin_cobertura,parecidas,gasto_parecidas,resultado_parecidas,gasta,obtiene,rinde
+educacion,caba,8594589,73.8,3.0,18.5,santa-cruz tierra-del-fuego chubut santa-fe cordoba,5137981,65.6,1,1,no concluye
+educacion,buenos-aires,3899620,59.4,3.0,37.7,la-pampa rio-negro entre-rios cordoba tucuman,5000762,62.0,-1,0,no concluye
+educacion,catamarca,5375639,54.6,3.0,43.5,san-luis la-rioja mendoza san-juan tucuman,4454624,57.8,1,-1,menos
+educacion,cordoba,5000762,68.9,3.0,36.7,buenos-aires la-pampa rio-negro entre-rios tucuman,4944445,60.9,0,1,mas
+educacion,corrientes,2980424,59.8,3.0,53.2,misiones salta jujuy chaco san-juan,3469109,56.1,-1,1,no concluye
+educacion,chaco,3469109,48.0,3.0,56.7,santiago-del-estero corrientes formosa misiones salta,3465551,59.3,0,-1,menos
+educacion,chubut,5137981,66.6,3.0,30.8,santa-fe tierra-del-fuego santa-cruz cordoba buenos-aires,5000762,61.2,0,1,mas
+educacion,entre-rios,4944445,60.9,3.0,38.3,rio-negro la-pampa buenos-aires tucuman cordoba,5000762,62.0,0,0,no concluye
+educacion,formosa,3812777,65.9,3.0,60.5,santiago-del-estero chaco corrientes misiones salta,3465551,56.1,1,1,no concluye
+educacion,jujuy,2974550,64.5,3.0,50.2,salta misiones san-juan corrientes la-rioja,4123130,57.8,-1,1,mas
+educacion,la-pampa,6871859,66.6,3.0,37.8,buenos-aires rio-negro entre-rios cordoba tucuman,4944445,60.9,1,1,no concluye
+educacion,la-rioja,4454624,57.8,3.0,45.4,catamarca san-juan san-luis mendoza jujuy,4467906,62.6,0,-1,no concluye
+educacion,mendoza,3065950,62.6,3.0,40.7,san-luis tucuman entre-rios catamarca rio-negro,5355660,60.9,-1,0,no concluye
+educacion,misiones,4123130,56.1,3.0,52.6,salta corrientes jujuy chaco san-juan,3465551,59.3,1,-1,no concluye
+educacion,neuquen,9764331,,,34.7,,,,,,sin dato
+educacion,rio-negro,5384348,62.0,3.0,37.8,la-pampa buenos-aires entre-rios cordoba tucuman,4944445,60.9,0,0,no concluye
+educacion,salta,3465551,59.3,3.0,52.1,misiones corrientes jujuy san-juan chaco,3469109,56.1,0,1,no concluye
+educacion,san-juan,4467906,54.9,3.0,47.7,la-rioja jujuy catamarca salta misiones,4123130,57.8,0,0,no concluye
+educacion,san-luis,5355660,64.5,3.0,41.9,mendoza catamarca tucuman la-rioja entre-rios,4454624,57.8,1,1,no concluye
+educacion,santa-cruz,7339873,61.2,3.0,25.8,tierra-del-fuego chubut caba santa-fe cordoba,5137981,66.6,1,-1,menos
+educacion,santa-fe,4617584,59.6,3.0,33.5,chubut cordoba buenos-aires la-pampa rio-negro,5137981,66.6,-1,-1,no concluye
+educacion,santiago-del-estero,2943452,54.0,3.0,60.1,formosa chaco corrientes misiones salta,3469109,59.3,-1,-1,no concluye
+educacion,tucuman,2444436,51.0,3.0,39.2,entre-rios rio-negro la-pampa buenos-aires mendoza,4944445,62.0,-1,-1,no concluye
+educacion,tierra-del-fuego,11265344,65.6,3.0,27.0,santa-cruz chubut santa-fe caba cordoba,5137981,66.6,1,0,no concluye
+salud,caba,730248,5.5,1.1,18.5,santa-cruz tierra-del-fuego chubut santa-fe neuquen,914475,6.3,-1,0,no concluye
+salud,buenos-aires,197850,8.0,0.7,37.7,la-pampa rio-negro entre-rios cordoba tucuman,436539,7.9,-1,0,no concluye
+salud,catamarca,448544,7.5,1.7,43.5,san-luis la-rioja mendoza san-juan tucuman,514279,8.8,-1,0,no concluye
+salud,cordoba,237847,7.3,0.8,36.7,buenos-aires la-pampa rio-negro entre-rios neuquen,469989,7.9,-1,0,no concluye
+salud,corrientes,347449,13.1,1.2,53.2,misiones salta jujuy chaco san-juan,421115,8.8,-1,-1,no concluye
+salud,chaco,357220,10.7,1.1,56.7,santiago-del-estero corrientes formosa misiones salta,421115,9.6,-1,-1,no concluye
+salud,chubut,560332,6.3,1.5,30.8,santa-fe tierra-del-fuego neuquen santa-cruz cordoba,914475,7.3,-1,0,no concluye
+salud,entre-rios,436539,9.7,1.1,38.3,rio-negro la-pampa buenos-aires tucuman cordoba,406370,7.9,0,-1,menos
+salud,formosa,673056,12.0,1.5,60.5,santiago-del-estero chaco corrientes misiones salta,357220,9.6,1,-1,menos
+salud,jujuy,367751,7.0,1.3,50.2,salta misiones san-juan corrientes la-rioja,462253,9.6,-1,1,mas
+salud,la-pampa,790604,7.5,1.8,37.8,buenos-aires rio-negro entre-rios cordoba tucuman,406370,8.0,1,0,no concluye
+salud,la-rioja,537415,10.9,2.0,45.4,catamarca san-juan san-luis mendoza jujuy,448544,7.0,1,-1,menos
+salud,mendoza,222343,6.7,1.0,40.7,san-luis tucuman entre-rios catamarca rio-negro,448544,7.9,-1,1,mas
+salud,misiones,421115,8.8,1.0,52.6,salta corrientes jujuy chaco san-juan,367751,9.6,1,0,no concluye
+salud,neuquen,1131281,6.2,1.2,34.7,santa-fe cordoba buenos-aires la-pampa rio-negro,320419,7.9,1,1,no concluye
+salud,rio-negro,469989,7.9,1.3,37.8,la-pampa buenos-aires entre-rios cordoba tucuman,406370,8.0,1,0,no concluye
+salud,salta,462253,9.6,1.1,52.1,misiones corrientes jujuy san-juan chaco,367751,8.8,1,0,no concluye
+salud,san-juan,514279,8.8,1.3,47.7,la-rioja jujuy catamarca salta misiones,448544,8.8,1,0,no concluye
+salud,san-luis,537739,6.9,1.6,41.9,mendoza catamarca tucuman la-rioja entre-rios,436539,9.7,1,1,no concluye
+salud,santa-cruz,970124,9.4,2.2,25.8,tierra-del-fuego chubut caba santa-fe neuquen,730248,6.2,1,-1,menos
+salud,santa-fe,320419,8.4,0.8,33.5,neuquen chubut cordoba buenos-aires la-pampa,560332,7.3,-1,-1,no concluye
+salud,santiago-del-estero,263867,9.3,1.2,60.1,formosa chaco corrientes misiones salta,421115,10.7,-1,1,no concluye
+salud,tucuman,406370,10.0,1.0,39.2,entre-rios rio-negro la-pampa buenos-aires mendoza,436539,7.9,0,-1,no concluye
+salud,tierra-del-fuego,914475,5.9,2.5,27.0,santa-cruz chubut santa-fe neuquen caba,730248,6.3,1,0,no concluye
+seguridad,caba,602541,2.7,0.6,18.5,santa-cruz tierra-del-fuego chubut santa-fe neuquen,498741,4.4,1,1,no concluye
+seguridad,buenos-aires,254990,4.6,0.4,37.7,la-pampa rio-negro entre-rios cordoba tucuman,306642,2.8,-1,-1,no concluye
+seguridad,catamarca,286938,1.4,0.7,43.5,san-luis la-rioja mendoza san-juan tucuman,245416,2.3,1,1,no concluye
+seguridad,cordoba,303798,2.8,0.5,36.7,buenos-aires la-pampa rio-negro entre-rios neuquen,356504,3.7,-1,1,mas
+seguridad,corrientes,256149,2.4,0.6,53.2,misiones salta jujuy chaco san-juan,281691,3.4,0,1,mas
+seguridad,chaco,232365,4.7,0.8,56.7,santiago-del-estero corrientes formosa misiones salta,256149,3.3,0,-1,no concluye
+seguridad,chubut,354483,4.4,1.1,30.8,santa-fe tierra-del-fuego neuquen santa-cruz cordoba,498741,3.0,-1,-1,no concluye
+seguridad,entre-rios,306642,2.8,0.6,38.3,rio-negro la-pampa buenos-aires tucuman cordoba,303798,3.7,0,1,mas
+seguridad,formosa,301440,3.3,0.9,60.5,santiago-del-estero chaco corrientes misiones salta,232365,3.4,1,0,no concluye
+seguridad,jujuy,281691,2.6,0.7,50.2,salta misiones san-juan corrientes la-rioja,256149,2.4,0,0,no concluye
+seguridad,la-pampa,384990,1.4,0.7,37.8,buenos-aires rio-negro entre-rios cordoba tucuman,303798,3.7,1,1,no concluye
+seguridad,la-rioja,245416,2.0,0.9,45.4,catamarca san-juan san-luis mendoza jujuy,286938,2.3,-1,0,no concluye
+seguridad,mendoza,214511,3.3,0.6,40.7,san-luis tucuman entre-rios catamarca rio-negro,306642,2.8,-1,0,no concluye
+seguridad,misiones,227329,3.4,0.7,52.6,salta corrientes jujuy chaco san-juan,281691,2.6,-1,-1,no concluye
+seguridad,neuquen,498741,4.8,1.0,34.7,santa-fe cordoba buenos-aires la-pampa rio-negro,303798,3.7,1,-1,menos
+seguridad,rio-negro,356504,3.7,0.8,37.8,la-pampa buenos-aires entre-rios cordoba tucuman,303798,2.8,1,-1,no concluye
+seguridad,salta,319442,4.0,0.7,52.1,misiones corrientes jujuy san-juan chaco,256149,2.6,1,-1,menos
+seguridad,san-juan,303871,1.2,0.6,47.7,la-rioja jujuy catamarca salta misiones,281691,2.6,0,1,no concluye
+seguridad,san-luis,319538,2.3,0.8,41.9,mendoza catamarca tucuman la-rioja entre-rios,245416,2.8,1,0,no concluye
+seguridad,santa-cruz,696768,3.0,1.2,25.8,tierra-del-fuego chubut caba santa-fe neuquen,498741,4.4,1,1,no concluye
+seguridad,santa-fe,280808,7.1,0.6,33.5,neuquen chubut cordoba buenos-aires la-pampa,354483,4.4,-1,-1,no concluye
+seguridad,santiago-del-estero,197381,2.8,0.7,60.1,formosa chaco corrientes misiones salta,256149,3.4,-1,0,no concluye
+seguridad,tucuman,197919,3.7,0.6,39.2,entre-rios rio-negro la-pampa buenos-aires mendoza,306642,3.3,-1,0,no concluye
+seguridad,tierra-del-fuego,564618,1.8,1.2,27.0,santa-cruz chubut santa-fe neuquen caba,498741,4.4,1,1,no concluye

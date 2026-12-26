@@ -33,6 +33,16 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
     </details>
   </section>
   <section class="texto">
+    <h2 id="cruces">Cómo cruzamos gasto y resultados</h2>
+    <ul>
+      <li><strong>Por qué no un ranking:</strong> los resultados dependen mucho de la situación social. Entre provincias, la mortalidad infantil acompaña más a la falta de cobertura médica que al gasto en salud. Ordenarlas a todas premiaría a las más ricas.</li>
+      <li><strong>Con quién se compara:</strong> con las cinco provincias de proporción más parecida de personas sin obra social ni prepaga, según el Censo 2022. Tomamos el valor del medio de esas cinco.</li>
+      <li><strong>Cuándo decimos que hay diferencia:</strong> en gasto, si supera el 10%. En homicidios y mortalidad infantil, si supera el margen de error estadístico del 95%. En Aprender, si supera 3 puntos, un límite que fijamos nosotros.</li>
+      <li><strong>Cuándo decimos que obtiene más sin gastar más:</strong> solo si los resultados son claramente mejores con un gasto igual o menor, y eso se mantiene al comparar con cuatro y con seis provincias.</li>
+      <li><strong>Qué dejamos afuera:</strong> los robos, porque dependen de cuánto se denuncia, y Aprender 2024 de secundaria, porque la base pública no reproduce la cifra oficial de Matemática.</li>
+    </ul>
+  </section>
+  <section class="texto">
     <h2>Qué hay que tener en cuenta</h2>
     <ul>
       <li>Para que los gráficos se lean, juntamos rubros chicos, como «Vivienda, agua y servicios urbanos» o «Deuda y otros». En la ficha, al tocarlos se ven sus partes. Las descargas traen todo por separado.</li>
@@ -57,7 +67,7 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
   <section>
     <h2>Descargar los datos</h2>
     <ul class="texto">{DESCARGAS.map(([a, t]) => <li><a href={ruta(`/datos/${a}.csv`)} download>{a}.csv</a>: {t}</li>)}</ul>
-    <p>Podés reutilizarlos citando las fuentes: Ministerio de Economía de la Nación e INDEC.</p>
+    <p>Podés reutilizarlos citando las fuentes: Ministerio de Economía, INDEC, Secretaría de Educación, DEIS y SNIC.</p>
   </section>
   <section class="texto">
     <h2>¿Encontraste un error?</h2>

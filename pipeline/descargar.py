@@ -14,7 +14,9 @@ from datetime import datetime, timezone
 from .catalogo import CRUDOS, FUENTES
 
 MANIFIESTO = CRUDOS / "manifiesto.json"
-FIRMAS = {"xlsx": b"PK\x03\x04", "xls": b"\xd0\xcf\x11\xe0", "pdf": b"%PDF", "csv": b"indice_tiempo,"}
+FIRMAS = {"xlsx": b"PK\x03\x04", "xls": b"\xd0\xcf\x11\xe0", "pdf": b"%PDF", "csv": (
+    b"indice_tiempo,", b"\xef\xbb\xbfindice_tiempo,", b"\xef\xbb\xbfjurisdiccion;", b"provincia_id;", b'"anio"',
+)}
 
 
 def verificar_tipo(contenido, tipo, url):
@@ -25,7 +27,9 @@ def verificar_tipo(contenido, tipo, url):
 
 def bajar(url, tipo):
     pedido = urllib.request.Request(url, headers={"User-Agent": "datos-abiertos-cliente/1.0"})
-    with urllib.request.urlopen(pedido, timeout=120) as r:
+    # las bases de Aprender están en un SharePoint que redirige con cookies
+    abridor = urllib.request.build_opener(urllib.request.HTTPCookieProcessor())
+    with abridor.open(pedido, timeout=120) as r:
         contenido = r.read()
     verificar_tipo(contenido, tipo, url)
     return contenido

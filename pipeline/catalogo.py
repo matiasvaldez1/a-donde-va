@@ -26,6 +26,28 @@ FUENTES = {
         "csv",
         "INDEC",
     ),
+    # Resultados y contexto social, para cruzar con el gasto
+    "aprender_lengua": ("resultados/aprender_2025_lengua.csv", "https://ministeriodeeducaciondelanacion-my.sharepoint.com/:x:/g/personal/santiago_pomeranz_educacion_gob_ar/IQAO72ZpmrWPS5B5jXAnaP1JAdeRnrjddVPO7fXpEIT8AsQ?e=Rl14Gl&download=1", "csv", "Secretaría de Educación"),
+    "aprender_matematica": ("resultados/aprender_2025_matematica.csv", "https://ministeriodeeducaciondelanacion-my.sharepoint.com/:x:/g/personal/santiago_pomeranz_educacion_gob_ar/IQCO2WWPegYkTKeidcU6XvnrAY4jm1DgTa6gCTAf9TBmUgU?e=VoJT3L&download=1", "csv", "Secretaría de Educación"),
+    "matricula": ("resultados/matricula_2024.xlsx", "https://www.indec.gob.ar/ftp/cuadros/sociedad/010401_2025.xlsx", "xlsx", "Secretaría de Educación, publicado por INDEC"),
+    "mortalidad_infantil": (
+        "resultados/mortalidad_infantil.csv",
+        "https://datos.salud.gob.ar/dataset/2eff770c-1c2b-4a22-9281-c3b5e9412086/resource/c1253897-d507-41f7-a3e1-6ed756e7243b/download/tasa-mortalidad-infantil-deis-1990-2024.csv",
+        "csv", "Ministerio de Salud, DEIS",
+    ),
+    "nacidos_2023": (
+        "resultados/nacidos_2023.csv",
+        "https://datos.salud.gob.ar/dataset/d1350588-d8bb-4892-b21c-48738311e218/resource/40e722b8-72eb-49a0-89dc-5ee174bf63b4/download/nacimientos2023.csv",
+        "csv", "Ministerio de Salud, DEIS",
+    ),
+    "nacidos_2024": (
+        "resultados/nacidos_2024.csv",
+        "https://datos.salud.gob.ar/dataset/d1350588-d8bb-4892-b21c-48738311e218/resource/ace82479-4659-4788-9609-5b98bc9081bd/download/nacimientos2024-.csv",
+        "csv", "Ministerio de Salud, DEIS",
+    ),
+    "delitos": ("resultados/delitos.csv", "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-provincias.csv", "csv", "Ministerio de Seguridad, SNIC"),
+    "cobertura_salud": ("resultados/cobertura_salud_2022.xlsx", "https://www.indec.gob.ar/ftp/cuadros/poblacion/c2022_tp_salud_c1.xlsx", "xlsx", "INDEC, Censo 2022"),
+    "vivienda": ("resultados/vivienda_2022.xlsx", "https://www.indec.gob.ar/ftp/cuadros/poblacion/cnphv2022_condiciones_habitacionales.xlsx", "xlsx", "INDEC, Censo 2022"),
 }
 
 _FUNCION = {

@@ -5,6 +5,7 @@ import json
 import statistics
 import sys
 
+from . import resultados as res
 from .calcular import ANIO_BASE, calcular, denominadores
 from .catalogo import ANIOS, ANIOS_POBLACION, CONCEPTOS, CRUDOS, FUENTES, JURISDICCIONES, PROCESADOS, TOTAL
 from .extraer import cargar_avisos
@@ -18,6 +19,16 @@ REVISIONES = {
 }
 # Gasto total que se aparta de la mediana del país: (planilla, año, jurisdicción) ya revisados
 SALTOS_REVISADOS = set()
+
+# Aprender 2025, 6º grado, % en satisfactorio o avanzado, todos los sectores: cifras oficiales difundidas
+APRENDER_PUBLICADO = {
+    "lengua": {"pais": 76.9, "caba": 88.1, "cordoba": 82.4, "chaco": 63.9, "santiago-del-estero": 66.9, "tucuman": 68.9,
+               "la-pampa": 79.9, "la-rioja": 74.6, "mendoza": 78.5, "misiones": 72.9, "rio-negro": 77.5, "salta": 74.5,
+               "san-juan": 73.6, "san-luis": 79.3, "santa-cruz": 79.2},
+    "matematica": {"pais": 55.0, "caba": 74.5, "cordoba": 64.3, "chaco": 38.5, "tucuman": 44.7, "catamarca": 45.8,
+                   "la-pampa": 57.5, "la-rioja": 46.4, "mendoza": 55.1, "misiones": 46.5, "rio-negro": 53.7, "salta": 51.0,
+                   "san-juan": 47.9, "san-luis": 54.1, "santa-cruz": 49.1},
+}
 
 FORMULAS = {
     "resultado_economico": ("ingresos_corrientes", "gastos_corrientes"),
@@ -181,6 +192,24 @@ def indicadores():
     return errores + [f"{k}: las partes suman {v:.2f} de cada 100" for k, v in partes.items() if abs(v - 100) > 0.1]
 
 
+def resultados():
+    """Los cruces están al día y sus insumos reproducen cifras oficiales ya publicadas."""
+    errores = []
+    for nombre, filas in (("cruces.csv", res.cruces()), ("condiciones.csv", res.condiciones())):
+        with open(PROCESADOS / nombre, newline="", encoding="utf-8") as f:
+            if list(csv.DictReader(f)) != [{k: str(v) for k, v in r.items()} for r in filas]:
+                errores.append(f"{nombre} está desactualizado: correr pipeline.resultados")
+    for materia, publicado in APRENDER_PUBLICADO.items():
+        calculado = res.aprender(materia)
+        errores += [f"Aprender {materia} {j}: calculado {calculado[j]:.1f}, publicado {v}"
+                    for j, v in publicado.items() if abs(calculado[j] - v) > 0.11]
+    cobertura = res.tabla("cobertura_salud", 1)
+    errores += [f"cobertura de salud {j}: las partes no suman" for j, v in cobertura.items() if sum(v[1:4]) != v[0]]
+    matricula = res.tabla("matricula", 0)
+    errores += [f"matrícula {j}: estatal y privado no suman" for j, v in matricula.items() if v[1] + v[2] != v[0]]
+    return errores
+
+
 def hashes():
     manifiesto = json.loads((CRUDOS / "manifiesto.json").read_text())
     errores = []
@@ -204,6 +233,7 @@ def main():
         ("IPC completo", ipc()),
         ("avisos citados textualmente", citas()),
         ("indicadores calculados", indicadores()),
+        ("resultados y cruces", resultados()),
     ]
     for nombre, errores in controles:
         print(("ok     " if not errores else "FALLA  ") + nombre)

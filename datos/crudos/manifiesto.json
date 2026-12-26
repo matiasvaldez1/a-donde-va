@@ -152,5 +152,68 @@
     "organismo": "DNAP",
     "sha256": "b75e07833b287364072b199c47591a026baa0a2928e9aeb047a8c61cf8f52101",
     "descargado": "2026-12-26T13:34:57+00:00"
+  },
+  "aprender_lengua": {
+    "archivo": "resultados/aprender_2025_lengua.csv",
+    "url": "https://ministeriodeeducaciondelanacion-my.sharepoint.com/:x:/g/personal/santiago_pomeranz_educacion_gob_ar/IQAO72ZpmrWPS5B5jXAnaP1JAdeRnrjddVPO7fXpEIT8AsQ?e=Rl14Gl&download=1",
+    "organismo": "Secretaría de Educación",
+    "sha256": "7d5d0d8cc3110d76a268e52caa8f913f76ec80c6d77479af3bbb0fe373ed58c1",
+    "descargado": "2026-12-26T15:11:56+00:00"
+  },
+  "aprender_matematica": {
+    "archivo": "resultados/aprender_2025_matematica.csv",
+    "url": "https://ministeriodeeducaciondelanacion-my.sharepoint.com/:x:/g/personal/santiago_pomeranz_educacion_gob_ar/IQCO2WWPegYkTKeidcU6XvnrAY4jm1DgTa6gCTAf9TBmUgU?e=VoJT3L&download=1",
+    "organismo": "Secretaría de Educación",
+    "sha256": "8a3a8b4b6810c298d4a74b84d2f403bd7953c56ceb3040a415429faae8fa7db3",
+    "descargado": "2026-12-26T15:12:00+00:00"
+  },
+  "matricula": {
+    "archivo": "resultados/matricula_2024.xlsx",
+    "url": "https://www.indec.gob.ar/ftp/cuadros/sociedad/010401_2025.xlsx",
+    "organismo": "Secretaría de Educación, publicado por INDEC",
+    "sha256": "d184e498bc2965dc04a59f9b9316794e543cedbb93c3b9b82390354da4232201",
+    "descargado": "2026-12-26T15:12:00+00:00"
+  },
+  "mortalidad_infantil": {
+    "archivo": "resultados/mortalidad_infantil.csv",
+    "url": "https://datos.salud.gob.ar/dataset/2eff770c-1c2b-4a22-9281-c3b5e9412086/resource/c1253897-d507-41f7-a3e1-6ed756e7243b/download/tasa-mortalidad-infantil-deis-1990-2024.csv",
+    "organismo": "Ministerio de Salud, DEIS",
+    "sha256": "494358a83411c6f07c2b457605a776a2f1e44a022c4656705d6c7d66149e652e",
+    "descargado": "2026-12-26T15:12:00+00:00"
+  },
+  "nacidos_2023": {
+    "archivo": "resultados/nacidos_2023.csv",
+    "url": "https://datos.salud.gob.ar/dataset/d1350588-d8bb-4892-b21c-48738311e218/resource/40e722b8-72eb-49a0-89dc-5ee174bf63b4/download/nacimientos2023.csv",
+    "organismo": "Ministerio de Salud, DEIS",
+    "sha256": "6727df2a5a84b22073a7eedd5f17338869552a74928883b6fe211ec0f60ca088",
+    "descargado": "2026-12-26T15:12:01+00:00"
+  },
+  "nacidos_2024": {
+    "archivo": "resultados/nacidos_2024.csv",
+    "url": "https://datos.salud.gob.ar/dataset/d1350588-d8bb-4892-b21c-48738311e218/resource/ace82479-4659-4788-9609-5b98bc9081bd/download/nacimientos2024-.csv",
+    "organismo": "Ministerio de Salud, DEIS",
+    "sha256": "9b9bc21c20cdbf6684321c5f04e3b9ee7a2f83a330d7b9c9d552aae53e763aeb",
+    "descargado": "2026-12-26T15:12:01+00:00"
+  },
+  "delitos": {
+    "archivo": "resultados/delitos.csv",
+    "url": "https://cloud-snic.minseg.gob.ar/Bases/SNIC/snic-provincias.csv",
+    "organismo": "Ministerio de Seguridad, SNIC",
+    "sha256": "2c201412af7315a350826c6bb978b810ff9be7fbafa3ff423279d489284bb166",
+    "descargado": "2026-12-26T15:12:02+00:00"
+  },
+  "cobertura_salud": {
+    "archivo": "resultados/cobertura_salud_2022.xlsx",
+    "url": "https://www.indec.gob.ar/ftp/cuadros/poblacion/c2022_tp_salud_c1.xlsx",
+    "organismo": "INDEC, Censo 2022",
+    "sha256": "d0925617e98eeb2daad39ea2ef4f36983e6ec7daef80d5b360da950e17f6311b",
+    "descargado": "2026-12-26T15:12:02+00:00"
+  },
+  "vivienda": {
+    "archivo": "resultados/vivienda_2022.xlsx",
+    "url": "https://www.indec.gob.ar/ftp/cuadros/poblacion/cnphv2022_condiciones_habitacionales.xlsx",
+    "organismo": "INDEC, Censo 2022",
+    "sha256": "9c2e7ab1faf697fd6dff569410e29428913a8cb2e6cadd66e20f64a6a5d56b0f",
+    "descargado": "2026-12-26T15:12:02+00:00"
   }
 }

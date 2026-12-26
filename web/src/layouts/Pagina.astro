@@ -6,7 +6,7 @@ const { titulo, descripcion, imagen = "inicio" } = Astro.props;
 const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia, en un mapa`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const img = new URL(ruta(`/og/${imagen}.png`), Astro.site);
-const enlaces = [["/comparar/", "Comparar"], ["/metodologia/", "Datos y método"]];
+const enlaces = [["/comparar/", "Comparar"], ["/resultados/", "Resultados"], ["/metodologia/", "Datos y método"]];
 ---
 <!doctype html>
 <html lang="es-AR">

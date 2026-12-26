@@ -226,6 +226,40 @@ await prueba("los años se reproducen y se frenan", async (pag) => {
   await pag.waitForTimeout(1300);
   assert.equal(await pag.inputValue("#anio"), a);
 });
+const cruces = readFileSync("../datos/procesados/cruces.csv", "utf8").trimEnd().split("\n").slice(1).map((l) => l.split(","));
+await prueba("gasto y resultados muestra las cifras y los grupos del archivo", async (pag) => {
+  for (const tema of ["educacion", "salud", "seguridad"]) {
+    await pag.goto(`${raiz}/resultados/?t=${tema}&j=jujuy`);
+    await listo(pag);
+    await pag.waitForFunction((t) => document.querySelector(`input[value="${t}"]`).checked && document.querySelector("#provincia").value === "jujuy", tema);
+    const f = cruces.find((c) => c[0] === tema && c[1] === "jujuy");
+    const panel = await pag.textContent(".veredicto");
+    assert.ok(panel.includes(pesos(f[2])) && panel.includes(Number(f[3]).toLocaleString("es-AR", { minimumFractionDigits: 1 })), tema);
+    for (const grupo of ["mas", "menos"]) {
+      const vistas = await pag.$$eval(`#${grupo} [data-j]`, (b) => b.map((x) => x.dataset.j).sort());
+      assert.deepEqual(vistas, cruces.filter((c) => c[0] === tema && c[11] === grupo).map((c) => c[1]).sort(), `${tema} ${grupo}`);
+    }
+    assert.equal((await pag.$$(".provincia")).length, tema === "educacion" ? 23 : 24);
+  }
+});
+await prueba("Neuquén no tiene lectura en educación", async (pag) => {
+  await pag.goto(`${raiz}/resultados/`);
+  await listo(pag);
+  await pag.selectOption("#provincia", "neuquen");
+  assert.ok((await pag.textContent(".veredicto")).includes("Sin dato representativo"));
+  await pag.check('input[value="salud"]');
+  assert.ok((await pag.textContent(".veredicto")).includes("Sus parecidas"));
+  assert.ok(pag.url().endsWith("?t=salud&j=neuquen"));
+});
+await prueba("en las tasas de muertes, arriba es mejor", async (pag) => {
+  await pag.goto(`${raiz}/resultados/?t=salud&j=caba`);
+  await listo(pag);
+  await pag.waitForTimeout(900);
+  const alto = (j) => pag.$eval(`.provincia[data-j="${j}"]`, (g) => g.getBoundingClientRect().top);
+  assert.ok(await alto("caba") < await alto("corrientes"));
+  await pag.locator('.provincia[data-j="corrientes"]').dispatchEvent("click");
+  assert.equal(await pag.inputValue("#provincia"), "corrientes");
+});
 await prueba("sin JavaScript las fichas muestran sus datos", async (pag) => {
   await pag.goto(`${raiz}/provincia/formosa/`);
   assert.ok((await pag.textContent(".grande")).startsWith("$4.383.133"));
@@ -257,7 +291,7 @@ await prueba("las imágenes para redes están al día", async () => {
 });
 
 const axe = readFileSync("node_modules/axe-core/axe.min.js", "utf8");
-const PAGINAS = ["/", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", "/provincia/caba/", "/provincia/la-pampa/", "/metodologia/"];
+const PAGINAS = ["/", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", "/provincia/caba/", "/provincia/la-pampa/", "/resultados/", "/metodologia/"];
 for (const [tema, ancho] of [["light", 1200], ["dark", 1200], ["light", 360], ["dark", 360]]) {
   await prueba(`accesibilidad y ancho: ${tema}, ${ancho}px`, async (pag) => {
     for (const p of PAGINAS) {
@@ -272,7 +306,7 @@ for (const [tema, ancho] of [["light", 1200], ["dark", 1200], ["light", 360], ["
     }
   }, { colorScheme: tema, viewport: { width: ancho, height: 800 } });
 }
-if (process.env.CAPTURAS) for (const [n, p, w, tema] of [["inicio-movil", "/", 360, "light"], ["inicio-oscuro", "/", 1200, "dark"], ["cuatro", "/comparar/?j=caba,buenos-aires,formosa,salta&r=salud", 1200, "light"], ["ficha-oscura", "/provincia/caba/", 1200, "dark"], ["inicio", "/", 1200, "light"], ["comparar", "/comparar/", 1200, "light"], ["ficha-media", "/provincia/salta/", 768, "light"], ["comparar-movil", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", 360, "dark"], ["ficha", "/provincia/buenos-aires/", 1200, "light"], ["ficha-movil", "/provincia/la-pampa/", 360, "light"], ["metodologia", "/metodologia/", 1200, "light"]]) {
+if (process.env.CAPTURAS) for (const [n, p, w, tema] of [["resultados", "/resultados/", 1200, "light"], ["resultados-salud", "/resultados/?t=salud&j=mendoza", 1200, "dark"], ["resultados-movil", "/resultados/?t=seguridad&j=salta", 360, "light"], ["inicio-movil", "/", 360, "light"], ["inicio-oscuro", "/", 1200, "dark"], ["cuatro", "/comparar/?j=caba,buenos-aires,formosa,salta&r=salud", 1200, "light"], ["ficha-oscura", "/provincia/caba/", 1200, "dark"], ["inicio", "/", 1200, "light"], ["comparar", "/comparar/", 1200, "light"], ["ficha-media", "/provincia/salta/", 768, "light"], ["comparar-movil", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", 360, "dark"], ["ficha", "/provincia/buenos-aires/", 1200, "light"], ["ficha-movil", "/provincia/la-pampa/", 360, "light"], ["metodologia", "/metodologia/", 1200, "light"]]) {
   const ctx = await navegador.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
   const pag = await ctx.newPage();
   await pag.goto(raiz + p, { waitUntil: "networkidle" });
