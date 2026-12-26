@@ -351,6 +351,19 @@ await prueba("las demás páginas son cortas en el celular y completas en la com
     await pag.waitForSelector(".fuentes .plegable[open] li", { timeout: 5000 });
   }
 });
+await prueba("la página de método responde dudas con cifras de los datos", async (pag) => {
+  await pag.goto(raiz + "/metodologia/#caba-y-provincia");
+  await pag.waitForSelector("#caba-y-provincia[open] table");
+  const texto = await pag.textContent("#caba-y-provincia");
+  for (const j of ["caba", "buenos-aires"]) assert.ok(texto.includes(pesos(ind.get(`funcion/total/${j}/2025`).por_habitante)), j);
+  assert.ok(texto.includes(pesos(ind.get("economica/tributarios_provinciales/caba/2025").por_habitante)));
+  assert.equal(await pag.isVisible("#cero p"), false);
+  await pag.click("#ejemplo summary");
+  assert.equal(await pag.locator("#ejemplo tbody tr").count(), 6);
+  for (const h of await pag.$$eval(".indice a", (as) => as.map((x) => x.hash))) assert.ok(await pag.$(h), h);
+  await pag.click('#ranking summary');
+  await pag.click('#ranking a[href="#cruces"]');
+});
 const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
 await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
   for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {

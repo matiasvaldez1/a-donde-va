@@ -1,11 +1,12 @@
 ---
 import Fuentes from "../components/Fuentes.astro";
 import Pagina from "../layouts/Pagina.astro";
-import { avisos, cambios, copias, cruces, deflactor, jurisdicciones } from "../lib/datos";
+import { avisos, cambios, celdas, copias, cruces, deflactor, jurisdicciones, municipiosBa, poblacion } from "../lib/datos";
 import { DESCARGAS } from "../lib/descargas";
 import { ARCHIVOS, DOCUMENTOS, type FuenteId } from "../lib/fuentes";
 import { REPO, ruta } from "../lib/sitio";
-import { decimal } from "../lib/formato";
+import { contraste, decimal, millones, numero, pesos } from "../lib/formato";
+import { Segun } from "../ui/Fuente";
 const nombre = new Map(jurisdicciones.map((j) => [j.id, j.corto]));
 const anuales = Object.entries(copias as Record<string, { archivo: string; url: string }>).filter(([id]) => id.startsWith("anual_"));
 /** Correlación entre provincias: 0 es ninguna relación; 1 o -1, relación total. */
@@ -26,14 +27,86 @@ const agrupados = Object.values(avisos.reduce<Record<string, { cita: string; url
   return t;
 }, {})).sort((a, b) => Math.max(...b.anios) - Math.max(...a.anios));
 const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1 ? `${v[0]} a ${v.at(-1)}` : `${v[0]}`; };
+
+/** CABA y la Provincia de Buenos Aires, en el último año con el gasto municipal. */
+const anio = Math.max(...municipiosBa.map((m) => m.anio));
+const monto = (planilla: string, concepto: string, j: string) => celdas.get(`${planilla}/${concepto}/${j}/${anio}`)!.monto!;
+const gente = (j: string) => poblacion.get(`${j}/${anio}`)!;
+const porHab = (planilla: string, concepto: string, j: string) => (monto(planilla, concepto, j) * 1e6) / gente(j);
+const muni = (concepto: string) => (municipiosBa.find((m) => m.anio === anio && m.concepto === concepto)!.monto * 1e6) / gente("buenos-aires");
+const [C, B] = ["caba", "buenos-aires"];
+const total = { caba: porHab("funcion", "total", C), ba: porHab("funcion", "total", B) };
+const conMuni = total.ba + muni("total");
+const comparacion = [
+  ["Gasto total", total.caba, total.ba],
+  ["Gasto total, sumando los 135 municipios (como máximo)", total.caba, conMuni],
+  ["Seguridad, sumando los 135 municipios (como máximo)", porHab("funcion", "seguridad", C), porHab("funcion", "seguridad", B) + muni("seguridad")],
+  ["Impuestos que cobra su propio gobierno, sin tasas municipales", porHab("economica", "tributarios_provinciales", C), porHab("economica", "tributarios_provinciales", B)],
+  ["Impuestos que recauda y reparte la Nación", porHab("economica", "tributarios_nacionales", C), porHab("economica", "tributarios_nacionales", B)],
+] as [string, number, number][];
+
+/** Un cruce completo a la vista: Jujuy y sus cinco parecidas en educación. */
+const jujuy = cruces.educacion.find((c) => c.j === "jujuy")!;
+const parecidas = jujuy.parecidas.map((id) => cruces.educacion.find((c) => c.j === id)!);
+const ejemplo = [jujuy, ...parecidas].sort((a, b) => a.gasto - b.gasto);
+const promedio = parecidas.reduce((t, c) => t + c.gasto, 0) / parecidas.length;
+const cercana = parecidas.reduce((x, c) => (Math.abs(c.gasto - jujuy.gasto) < Math.abs(x.gasto - jujuy.gasto) ? c : x));
+const menos = (ref: number) => Math.round(100 * (1 - jujuy.gasto / ref));
+if (parecidas.some((c) => c.resultado! >= jujuy.resultado!) || jujuy.gasta !== -1) throw new Error("El ejemplo de Jujuy ya no dice lo mismo: hay que reescribirlo");
+if (!(total.caba > conMuni && comparacion[3][1] > comparacion[3][2] && comparacion[4][1] < comparacion[4][2])) throw new Error("La comparación entre CABA y Provincia ya no dice lo mismo: hay que reescribirla");
 ---
 <Pagina titulo="Datos y método" descripcion="De dónde sale cada número, cómo se calcula, qué falta y cómo descargar los datos.">
   <section class="texto">
     <h1>Datos y método</h1>
     <p>Todos los montos salen de planillas del Ministerio de Economía de la Nación, que reúne lo que informa cada provincia. La población y los precios son del INDEC. No corregimos ninguna cifra oficial.</p>
+    <p class="indice"><a href="#dudas">Preguntas frecuentes</a> <a href="#firmeza">Qué tan firme es cada dato</a> <a href="#calculo">Cómo se calcula</a> <a href="#cruces">Gasto y resultados</a> <a href="#fuentes">Fuentes</a> <a href="#descargas">Descargas</a> <a href="#errores">Errores y cambios</a></p>
+  </section>
+  <section class="panel dudas" aria-labelledby="dudas">
+    <h2 id="dudas">Preguntas frecuentes</h2>
+    <details id="inventados"><summary>¿Cómo sé que los números no son inventados?</summary>
+      <p>Porque podés buscarlos vos. Cada uno de los {numero(celdas.size)} montos provinciales guarda la hoja y la celda de la planilla oficial. En la página de cada provincia están en «Verificá vos cada monto», y todos juntos en <a href={ruta("/datos/montos.csv")} download>montos.csv</a>.</p>
+      <p>Eso muestra que copiamos bien, no que la provincia haya informado bien. Si anotó un gasto en el rubro equivocado, acá también aparece así.</p>
+    </details>
+    <details id="caba-y-provincia"><summary>¿CABA tiene más plata que la Provincia de Buenos Aires?</summary>
+      <p><strong>En total, no. Por habitante, sí.</strong> En {anio} la Provincia gastó {millones(monto("funcion", "total", B))} y CABA, {millones(monto("funcion", "total", C))}. Pero en la Provincia viven {decimal(gente(B) / gente(C))} veces más personas.</p>
+      <div class="desborde" tabindex="0" role="region" aria-label="CABA y Provincia de Buenos Aires por habitante"><table>
+        <thead><tr><th>Por habitante, {anio}</th><th class="n">CABA</th><th class="n">Provincia</th></tr></thead>
+        <tbody>{comparacion.map(([t, c, b]) => <tr><th>{t}</th><td class="n">{pesos(c)}</td><td class="n">{pesos(b)}</td></tr>)}</tbody>
+      </table></div>
+      <p>Sumamos los municipios porque CABA es provincia y municipio a la vez. <Segun id="constitucion_caba" /> Es un máximo: lo que la Provincia les transfiere queda contado dos veces. Aun así, CABA gasta {contraste(total.caba, conMuni)} la Provincia y sus municipios juntos, por habitante.</p>
+      <p>Del lado de los ingresos, la ventaja de CABA está en los impuestos que cobra su gobierno, no en lo que reparte la Nación.</p>
+      <p>Dos cuidados. El gasto de la Provincia incluye {pesos(porHab("funcion", "seguridad_social", B))} por habitante de seguridad social, sobre todo jubilaciones, y CABA informa $0. Y los hospitales de CABA también atienden a gente que vive en la Provincia. <Segun id="hospitales_caba" /> Nada de esto prueba quién administra mejor.</p>
+      <p class="fuente">Fuentes: <a href={ARCHIVOS.serie_funcion.url}>gasto por función</a>; <a href={ARCHIVOS.serie_economica.url}>ingresos</a>; <a href={`${ARCHIVOS.municipios_ba.url}#page=58`}>gasto municipal, pág. 58</a>; <a href={ARCHIVOS.poblacion.url}>población</a>. Las cuentas son nuestras.</p>
+    </details>
+    <details id="ranking"><summary>¿Por qué no hay un ranking de mejores y peores?</summary>
+      <p>Porque gastar más no es gestionar mejor, y los resultados dependen mucho de la situación social. Un ranking premiaría a las provincias más ricas. Por eso comparamos cada una con las cinco más parecidas. <a href="#cruces">Ver cómo</a></p>
+    </details>
+    <details id="inflacion"><summary>¿Cómo comparan años con tanta inflación?</summary>
+      <p>Pasamos todo a pesos de 2025 con el <a href={ARCHIVOS.ipc.url}>índice de precios nacional del INDEC</a>, usando el promedio de cada año. Es una aproximación: con otro ajuste, trimestral, el resultado cambia hasta 5,5%. Por eso no llamamos suba ni baja a un cambio menor a 6%. Tampoco refleja que los precios suban distinto en cada provincia.</p>
+    </details>
+    <details id="municipal"><summary>¿Está lo que gasta mi municipio?</summary>
+      <p>No en los gráficos de cada provincia. Solo para Buenos Aires mostramos aparte la <a href={`${ruta("/provincia/buenos-aires/")}#municipios`}>suma de sus 135 municipios</a>. No hallamos una fuente oficial con el gasto reciente de cada uno.</p>
+    </details>
+    <details id="cero"><summary>¿Un $0 quiere decir que no gastan nada?</summary>
+      <p>No necesariamente. Es lo que la provincia informó en ese rubro: el gasto puede estar en otro rubro o en otro nivel de gobierno. «Sin dato» es otra cosa: la provincia no publicó la información completa.</p>
+    </details>
+  </section>
+  <section class="panel" aria-labelledby="firmeza">
+    <h2 id="firmeza">Qué tan firme es cada dato</h2>
+    <p class="suave">No todo tiene la misma solidez. Es nuestra evaluación, de lo más firme a lo más discutible.</p>
+    <table class="firmeza">
+      <thead><tr><th>Dato</th><th>Qué puede fallar</th></tr></thead>
+      <tbody>
+        <tr><th>Montos y su parte de cada $100 <span>Firme</span></th><td>Son una copia de la planilla oficial. Son provisorios, y cada provincia decide en qué rubro anota un gasto.</td></tr>
+        <tr><th>Por habitante <span>Firme</span></th><td>La población es una proyección del INDEC, no un conteo de cada año.</td></tr>
+        <tr><th>Cambios entre años <span>Aproximado</span></th><td>El ajuste por inflación puede correr el valor hasta 5,5%.</td></tr>
+        <tr><th>Municipios bonaerenses <span>Aproximado</span></th><td>Es una fuente oficial, pero publica la suma. No podemos controlar municipio por municipio.</td></tr>
+        <tr><th>Gasto y resultados <span>Orientativo</span></th><td>Sirve para hacer preguntas. Depende de con quién se compara, y muchas otras cosas influyen en el resultado.</td></tr>
+      </tbody>
+    </table>
   </section>
   <section class="texto">
-    <h2>Cómo se calcula</h2>
+    <h2 id="calculo">Cómo se calcula</h2>
     <ul>
       <li><strong>Por habitante:</strong> el monto dividido por la población estimada al 1 de julio. Empieza en 2022 porque las proyecciones anteriores no empalman con el censo de ese año.</li>
       <li><strong>De cada $100:</strong> la parte de cada rubro en el gasto total, o en los ingresos totales.</li>
@@ -47,27 +120,38 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
   </section>
   <section class="texto">
     <h2 id="cruces">Cómo cruzamos gasto y resultados</h2>
+    <details class="plegable"><summary>Ver las reglas de la comparación</summary>
     <ul>
       <li><strong>Por qué no un ranking:</strong> los resultados dependen mucho de la situación social. Entre provincias, la mortalidad infantil acompaña más a la falta de cobertura médica (correlación de {conCobertura}) que al gasto en salud ({conGasto}). Es un cálculo propio con las 24 jurisdicciones. Ordenarlas a todas premiaría a las más ricas.</li>
       <li><strong>Con quién se compara:</strong> con las cinco provincias de proporción más parecida de personas sin obra social ni prepaga, según el Censo 2022. Tomamos el valor del medio de esas cinco.</li>
       <li><strong>Cuándo decimos que hay diferencia:</strong> en gasto, si supera el 10%. En homicidios y mortalidad infantil, si supera el margen de error estadístico del 95%. En Aprender, si supera 3 puntos, un límite que fijamos nosotros.</li>
       <li><strong>Cuándo decimos que le va mejor gastando igual o menos:</strong> solo si la diferencia de resultados supera ese margen y se mantiene al comparar con cuatro y con seis provincias. Para decir que le va peor gastando igual o más usamos la misma regla, al revés.</li>
       <li><strong>Qué dejamos afuera:</strong> los robos, porque <a href={DOCUMENTOS.victimizacion.url}>muchos delitos no se denuncian</a>, y Aprender 2024 de secundaria, porque la base pública no reproduce la cifra oficial de Matemática.</li>
-    </ul>
+    </ul></details>
+    <details id="ejemplo"><summary>Un ejemplo completo: Jujuy en educación</summary>
+      <p>Decimos que a Jujuy le va mejor que a sus parecidas gastando menos por alumno. Estos son los datos:</p>
+      <div class="desborde" tabindex="0" role="region" aria-label="Jujuy y sus parecidas en educación"><table>
+        <thead><tr><th>Provincia</th><th class="n">Gasto por alumno estatal</th><th class="n">Con buen nivel</th></tr></thead>
+        <tbody>{ejemplo.map((c) => <tr class={c === jujuy ? "propia" : undefined}><th>{nombre.get(c.j)}</th><td class="n">{pesos(c.gasto)}</td><td class="n">{decimal(c.resultado!)}%</td></tr>)}</tbody>
+      </table></div>
+      <p><strong>Lo firme:</strong> tiene mejor resultado que las cinco.</p>
+      <p><strong>Lo discutible:</strong> cuánto menos gasta. Es {menos(jujuy.gastoParecidas)}% menos que el valor del medio de las cinco, pero {menos(promedio)}% menos que su promedio, y {nombre.get(cercana.j)} gasta casi lo mismo.</p>
+      <p>Además, el gasto es de todo el rubro Educación y cultura, y puede incluir aportes a escuelas privadas. <Segun id="privadas" /> Lo dividimos solo por los alumnos estatales, así que el valor por alumno queda algo alto en todas. Y no todos los alumnos rindieron la prueba. <Segun id="aprender_informe" /></p>
+      <p class="fuente">Gasto promedio de 2022 a 2024, en pesos de 2025. Fuentes: <a href={ARCHIVOS.serie_funcion.url}>gasto</a>; <a href={ARCHIVOS.ipc.url}>inflación</a>; <a href={ARCHIVOS.matricula.url}>alumnos</a>; Aprender 2025, <a href={ARCHIVOS.aprender_lengua.url}>Lengua</a> y <a href={ARCHIVOS.aprender_matematica.url}>Matemática</a>; <a href={ARCHIVOS.cobertura_salud.url}>Censo 2022</a>. Las cuentas son nuestras.</p>
+    </details>
   </section>
   <section class="texto">
-    <h2>Qué hay que tener en cuenta</h2>
+    <h2>Otras aclaraciones</h2>
+    <details class="plegable"><summary>Ver las aclaraciones sobre los datos</summary>
     <ul>
       <li>Para que los gráficos se lean, juntamos rubros chicos, como «Vivienda, agua y servicios urbanos» o «Deuda y otros». En la ficha, al tocarlos se ven sus partes. Las descargas traen todo por separado.</li>
       <li>El mapa usa los límites provinciales del <a href={DOCUMENTOS.mapa.url}>Instituto Geográfico Nacional</a>, simplificados. No dibuja la Antártida Argentina por una cuestión de escala.</li>
-      <li>Son cifras provisorias de la administración pública no financiera de cada provincia. No incluyen el gasto propio de los municipios, y la Nación puede revisarlas.</li>
-      <li>En la ficha de la Provincia de Buenos Aires mostramos aparte lo que gastan sus 135 municipios, sumados. No hallamos una fuente oficial con el gasto reciente de cada uno. Por habitante usamos la población del INDEC, como en el resto del sitio. El <a href={`${ARCHIVOS.municipios_ba.url}#page=25`}>informe provincial</a> publica $633.652 para 2025, porque divide por una población mayor.</li>
+      <li>Son cifras provisorias de la administración pública no financiera de cada provincia. La Nación puede revisarlas.</li>
+      <li>Para los 135 municipios bonaerenses usamos, por habitante, la población del INDEC, como en el resto del sitio. El <a href={`${ARCHIVOS.municipios_ba.url}#page=25`}>informe provincial</a> publica $633.652 para 2025, porque divide por una población mayor.</li>
       <li>El destino del gasto y su forma vienen de dos planillas distintas. En 2024 sus totales difieren en 17 jurisdicciones, hasta 3,75% en Tucumán. Nunca las mezclamos en una misma cuenta.</li>
-      <li>Un $0 es lo que informó la fuente en ese rubro. Puede haber gasto registrado en otro rubro u otro nivel de gobierno.</li>
       <li>Una provincia puede cambiar el rubro en el que anota un gasto. CABA, por ejemplo, informó $0 en otros servicios urbanos en 2017 y 2018, y más de $10 de cada $100 en 2019. Cuando el peso de un rubro cambia así de un año al otro, el sitio lo avisa junto al gráfico.</li>
       <li>Las jubilaciones provinciales pesan poco o nada donde la <a href={DOCUMENTOS.cajas.url}>caja pasó a la Nación</a>. Ahí las paga ANSES.</li>
-      <li>«Sin dato» significa que la provincia no publicó la información completa. No es un cero.</li>
-    </ul>
+    </ul></details>
   </section>
   <Fuentes ids={Object.keys(ARCHIVOS) as FuenteId[]} documentos={Object.keys(DOCUMENTOS) as FuenteId[]}>
     <details><summary>Planillas anuales con las que controlamos las series</summary>
@@ -86,16 +170,42 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
     </div></details>
   </section>
   <section>
-    <h2>Descargar los datos</h2>
+    <h2 id="descargas">Descargar los datos</h2>
     <ul class="texto">{DESCARGAS.map(([a, t]) => <li><a href={ruta(`/datos/${a}.csv`)} download>{a}.csv</a>: {t}</li>)}</ul>
     <p>Podés reutilizarlos citando las fuentes: Ministerio de Economía, INDEC, Secretaría de Educación, DEIS y SNIC.</p>
   </section>
   <section class="texto">
-    <h2>¿Encontraste un error?</h2>
+    <h2 id="errores">¿Encontraste un error?</h2>
     <p><a href={`${REPO}/issues/new`}>Avisanos en GitHub</a> con la provincia, el año y el rubro. Las correcciones quedan registradas acá.</p>
     <h3>Registro de cambios</h3>
     <details class="plegable"><summary>Ver los {cambios.length} cambios</summary>
     <ul>{cambios.map((c) => <li><time datetime={c.fecha}>{c.fecha.split("-").reverse().join("/")}</time>: {c.texto}</li>)}</ul></details>
   </section>
 </Pagina>
-<style>.cita { min-width: 20rem; }</style>
+<script>
+  // Quien llega con el enlace a una pregunta o a los cruces los ve abiertos
+  const abrir = () => {
+    const e = location.hash && document.getElementById(location.hash.slice(1));
+    const d = e && (e.matches("details") ? e : e.matches("#cruces") ? e.nextElementSibling : null);
+    if (!(d instanceof HTMLDetailsElement)) return;
+    d.open = true;
+    (e as HTMLElement).scrollIntoView();
+  };
+  abrir();
+  addEventListener("hashchange", abrir);
+</script>
+<style>
+  .cita { min-width: 20rem; }
+  .indice { display: flex; flex-wrap: wrap; gap: 0.3rem 1.25rem; max-width: none; }
+  .dudas details { border-bottom: 1px solid var(--linea); }
+  .dudas details:last-child { border: 0; }
+  .dudas h2 + details { margin-top: 0.5rem; }
+  .dudas details + details { margin-top: 0; }
+  .dudas details > * + *, #ejemplo > * + * { margin-top: 0.75rem; }
+  .dudas details[open] { padding-bottom: 1.1rem; }
+  .dudas summary { font-size: 1.05rem; }
+  .firmeza { max-width: 52rem; }
+  .firmeza th { width: 38%; }
+  .firmeza th span { display: block; font-weight: 400; color: var(--tinta-2); }
+  .propia > * { background: var(--hundido); font-weight: 750; }
+</style>
