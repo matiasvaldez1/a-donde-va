@@ -37,55 +37,109 @@ async function prueba(nombre, fn, opciones = {}) {
   catch (e) { fallas++; console.log(`FALLA  ${nombre}\n       ${e.message.slice(0, 1500)}`); }
   await ctx.close();
 }
+const listo = (pag) => pag.waitForFunction(() => !document.querySelector("astro-island[ssr]"));
 const comparar = async (pag, q = "") => {
   await pag.goto(`${raiz}/comparar/${q}`);
-  await pag.waitForSelector("#barras > li");
+  await pag.waitForSelector(".punto-fila");
 };
-/** {rubro: [[provincia, valor]]} tal como se ve en pantalla */
-const leer = (pag) => pag.$$eval("#barras > li", (ls) => Object.fromEntries(ls.map((l) => [
-  l.querySelector("h3").textContent, [...l.querySelectorAll(".grupo li")].map((x) => [x.children[0].textContent, x.querySelector(".valor").firstChild.textContent]),
+const ficha = async (pag, j) => {
+  await pag.goto(`${raiz}/provincia/${j}/`);
+  await listo(pag);
+};
+const aNumero = (t) => Number(t.replace(/[$.]/g, "").replace(",", "."));
+/** {rubro: {sigla: valor}} tal como se ve en pantalla */
+const leer = (pag) => pag.$$eval(".punto-fila", (fs) => Object.fromEntries(fs.map((f) => [
+  f.dataset.rubro, Object.fromEntries([...f.querySelectorAll(".punto-valores > span")].map((x) => [x.querySelector("i").textContent, x.lastChild.textContent])),
 ])));
+const centros = (pag) => pag.$$eval(".torta-centro b", (b) => b.map((x) => x.textContent));
+/** Mueve el año con las flechas, como con teclado */
+const irA = async (pag, anio) => {
+  await pag.focus("#anio");
+  while (Number(await pag.inputValue("#anio")) > anio) await pag.keyboard.press("ArrowLeft");
+};
 
 const jids = readdirSync("dist/provincia");
 await prueba("las 24 fichas muestran la cifra del archivo publicado", async (pag) => {
   assert.equal(jids.length, 24);
   for (const j of jids) {
-    await pag.goto(`${raiz}/provincia/${j}/`);
+    await ficha(pag, j);
     const anio = j === "la-pampa" ? 2024 : 2025;
-    assert.equal(await pag.textContent(".heroe"), pesos(ind.get(`funcion/total/${j}/${anio}`).por_habitante), j);
-    assert.ok((await pag.textContent("#destino ~ .barras")).includes(dos(ind.get(`funcion/salud/${j}/${anio}`).de_cada_100)), j);
-    await pag.waitForSelector("#lineas svg path");
+    assert.ok((await pag.textContent(".grande")).startsWith(pesos(ind.get(`funcion/total/${j}/${anio}`).por_habitante)), j);
+    assert.equal(await pag.textContent('.lista [data-rubro="salud"] .valor'), dos(ind.get(`funcion/salud/${j}/${anio}`).de_cada_100), j);
   }
 });
-await prueba("cada reparto suma $100", async (pag) => {
+await prueba("cada torta suma $100 en las tres pestañas", async (pag) => {
   for (const j of jids) {
-    await pag.goto(`${raiz}/provincia/${j}/`);
-    const sumas = await pag.$$eval(".barras", (us) => us.map((u) => [...u.querySelectorAll(".valor:not(.suave)")]
-      .reduce((t, v) => t + Number(v.lastChild.textContent.replace(/[$.]/g, "").replace(",", ".")), 0)));
-    assert.equal(sumas.length, 3);
-    for (const s of sumas) assert.ok(Math.abs(s - 100) < 0.15, `${j}: ${s}`);
+    await ficha(pag, j);
+    for (const g of ["destino", "uso", "ingresos"]) {
+      await pag.check(`input[value="${g}"]`);
+      const v = await pag.$$eval(".lista > li > button .valor", (vs) => vs.map((x) => x.textContent));
+      const suma = v.reduce((t, x) => t + aNumero(x), 0);
+      assert.ok(Math.abs(suma - 100) < 0.1, `${j} ${g}: ${suma}`);
+    }
   }
+});
+await prueba("el mapa cambia la provincia y el rubro", async (pag) => {
+  await pag.goto(`${raiz}/`);
+  await listo(pag);
+  assert.ok((await pag.textContent(".cartel")).includes("$2.096.636"));
+  await pag.click('.mapa path[data-j="chubut"]');
+  assert.equal(await pag.inputValue("#provincia"), "chubut");
+  await pag.click('.mapa circle.prov');
+  assert.equal(await pag.inputValue("#provincia"), "caba");
+  assert.ok((await pag.textContent(".cartel")).includes("$4.465.313"));
+  assert.ok((await pag.textContent(".inicio-texto")).includes("CABA también hace de municipio"));
+  await pag.check('input[value="salud"]');
+  assert.ok((await pag.textContent(".mapa-lectura")).includes(pesos(ind.get("funcion/salud/caba/2025").por_habitante)));
+  await pag.selectOption("#provincia", "la-pampa");
+  assert.ok((await pag.textContent(".mapa-lectura")).includes("Sin dato"));
+  assert.ok((await pag.textContent(".cartel")).includes("2024"));
+});
+await prueba("tocar un rubro lo marca en todos los gráficos de la ficha", async (pag) => {
+  await ficha(pag, "san-luis");
+  await pag.click('.lista [data-rubro="salud"]');
+  assert.equal(await pag.getAttribute('.lista [data-rubro="salud"]', "aria-pressed"), "true");
+  assert.ok((await pag.textContent("#frente")).startsWith("Salud"));
+  assert.ok((await pag.textContent("#evolucion")).startsWith("Salud"));
+  assert.ok((await pag.textContent(".torta-centro")).includes("Salud"));
+  assert.ok((await pag.textContent(".dos")).includes("Cambio brusco en 2024, 2025"));
+  await pag.click('.lista [data-rubro="salud"]');
+  assert.ok((await pag.textContent("#frente")).startsWith("Gasto total"));
+  await pag.locator('.torta path[data-rubro="educacion_cultura"]').dispatchEvent("click");
+  assert.equal(await pag.getAttribute('.lista [data-rubro="educacion_cultura"]', "aria-pressed"), "true");
 });
 await prueba("el comparador muestra las cifras correctas", async (pag) => {
-  await comparar(pag);
-  const v = await leer(pag);
-  assert.deepEqual(v["Gasto total"], [["CABA", "$4.465.313"], ["Prov. de Buenos Aires", "$2.096.636"], ["Formosa", "$4.383.133"]]);
-  assert.equal(v["Otros servicios urbanos"][1][1], "$0");
+  const js = ["caba", "buenos-aires", "formosa"];
+  await comparar(pag, `?j=${js}`);
+  assert.deepEqual(await centros(pag), ["$4.465.313", "$2.096.636", "$4.383.133"]);
+  assert.deepEqual(Object.values((await leer(pag)).salud), js.map((j) => pesos(ind.get(`funcion/salud/${j}/2025`).por_habitante)));
   assert.ok((await pag.textContent("#avisos")).includes("CABA también hace de municipio"));
+  await pag.click('.leyenda button:has-text("Salud")');
+  assert.deepEqual(await centros(pag), js.map((j) => dos(ind.get(`funcion/salud/${j}/2025`).de_cada_100)));
 });
-await prueba("el link conserva la selección y las posiciones", async (pag) => {
+await prueba("se suman y se quitan provincias", async (pag) => {
+  await comparar(pag);
+  await pag.selectOption("#sumar", "salta");
+  await pag.selectOption("#sumar", "chaco");
+  assert.equal((await pag.$$(".torta")).length, 4);
+  assert.equal(await pag.$("#sumar"), null);
+  await pag.click('[aria-label="Quitar CABA"]');
+  await pag.waitForFunction(() => location.search.includes("j=buenos-aires,salta,chaco&"));
+});
+await prueba("el link conserva la selección", async (pag) => {
   await comparar(pag, "?j=salta,jujuy,,chaco&m=cada100&g=uso&a=2023&r=salud");
-  const antes = await leer(pag);
-  assert.deepEqual(antes["Sueldos"].map((x) => x[0]), ["Salta", "Jujuy", "Chaco"]);
-  assert.equal(antes["Sueldos"][0][1], dos(ind.get("economica/personal/salta/2023").de_cada_100));
-  await pag.selectOption("#anio", "2024");
-  const url = pag.url();
-  const ahora = await leer(pag);
+  assert.equal(Object.values((await leer(pag)).personal)[0], dos(ind.get("economica/personal/salta/2023").de_cada_100));
+  await irA(pag, 2021);
+  await pag.click('.punto-fila[data-rubro="personal"]');
+  await pag.waitForFunction(() => location.search.includes("r=personal"));
+  const url = pag.url(), ahora = await leer(pag);
   await pag.goto("about:blank");
   await pag.goto(url);
-  await pag.waitForSelector("#barras > li");
+  await pag.waitForSelector(".punto-fila");
   assert.deepEqual(await leer(pag), ahora);
-  assert.equal(await pag.inputValue("#j3"), "chaco");
+  assert.equal(await pag.inputValue("#j2"), "chaco");
+  assert.equal(await pag.inputValue("#anio"), "2021");
+  assert.equal(await pag.getAttribute('.punto-fila[data-rubro="personal"]', "aria-pressed"), "true");
 });
 await prueba("copiar link", async (pag, ctx) => {
   await ctx.grantPermissions(["clipboard-read", "clipboard-write"]);
@@ -95,25 +149,46 @@ await prueba("copiar link", async (pag, ctx) => {
   assert.equal(await pag.evaluate(() => navigator.clipboard.readText()), pag.url());
 });
 await prueba("un link roto no rompe la página", async (pag) => {
-  await comparar(pag, "?j=narnia,caba&m=<b>&a=1900&g=x&r=y");
-  assert.ok((await leer(pag))["Gasto total"].length >= 2);
+  await comparar(pag, "?j=narnia,caba,caba&m=<b>&a=1900&g=x&r=y");
+  assert.equal((await pag.$$(".torta")).length, 2);
 });
 await prueba("La Pampa 2025 dice sin dato y ofrece 2024", async (pag) => {
   await comparar(pag, "?j=la-pampa,salta");
-  assert.equal((await leer(pag))["Gasto total"][0][1], "Sin dato");
+  assert.equal((await centros(pag))[0], "Sin dato");
   await pag.click("text=Ver 2024");
-  assert.equal((await leer(pag))["Gasto total"][0][1], pesos(ind.get("funcion/total/la-pampa/2024").por_habitante));
+  assert.equal((await centros(pag))[0], pesos(ind.get("funcion/total/la-pampa/2024").por_habitante));
+  await ficha(pag, "la-pampa");
+  assert.ok((await pag.textContent("main")).includes("No hay datos de 2025"));
+  await pag.focus("#anio");
+  await pag.keyboard.press("ArrowRight");
+  assert.equal(await pag.textContent(".grande"), "Sin dato");
+  assert.equal(await pag.textContent('.lista [data-rubro="salud"] .valor'), "Sin dato");
 });
 await prueba("antes de 2022 no hay pesos por habitante", async (pag) => {
   await comparar(pag, "?j=caba,salta&a=2019");
-  assert.equal(await pag.inputValue("#medida"), "cada100");
-  assert.ok((await pag.textContent("#avisos")).includes("Antes de 2022"));
-  assert.ok((await pag.textContent("#barras")).includes("$"));
+  assert.equal(await pag.isDisabled('input[value="habitante"]'), true);
+  assert.equal(await pag.isChecked('input[value="cada100"]'), true);
+  assert.ok((await pag.textContent("main")).includes("Antes de 2022 no mostramos pesos por habitante"));
+  await ficha(pag, "salta");
+  await irA(pag, 2019);
+  assert.ok((await pag.textContent(".cartel")).includes("empieza en 2022"));
+  assert.ok(!(await pag.textContent("main")).includes("NaN"));
 });
 await prueba("los estimados se ven como estimados", async (pag) => {
-  await comparar(pag, "?j=jujuy,salta&a=2022");
-  assert.ok((await pag.textContent("#barras > li:first-child li:first-child")).includes("estimado"));
-  assert.ok(!(await pag.textContent("#barras > li:first-child li:last-child")).includes("estimado"));
+  await ficha(pag, "jujuy");
+  await irA(pag, 2022);
+  assert.ok((await pag.textContent(".lista")).includes("estimado"));
+  assert.ok(await pag.$(".punto.hueco"));
+  await ficha(pag, "salta");
+  await irA(pag, 2022);
+  assert.ok(!(await pag.textContent(".lista")).includes("estimado"));
+});
+await prueba("la ficha aclara que CABA es municipio al compararla", async (pag) => {
+  await ficha(pag, "salta");
+  await pag.waitForSelector("#contra");
+  assert.ok(!(await pag.textContent(".dos")).includes("municipio"));
+  await pag.selectOption("#contra", "caba");
+  assert.ok((await pag.textContent(".dos")).includes("CABA también hace de municipio"));
 });
 await prueba("no se puede repetir una provincia", async (pag) => {
   await comparar(pag);
@@ -122,29 +197,41 @@ await prueba("no se puede repetir una provincia", async (pag) => {
 await prueba("un rubro sin base explica por qué no hay línea", async (pag) => {
   await comparar(pag, "?j=caba,buenos-aires&r=seguridad_social");
   assert.ok((await pag.textContent("#sinbase")).includes("Sin línea: CABA."));
-  await pag.waitForSelector("#lineas path", { state: "attached" });
-  assert.equal((await pag.$$("#lineas path")).length, 1);
+  assert.equal((await pag.$$(".via")).length, 1);
 });
 await prueba("avisa los cambios bruscos de un rubro", async (pag) => {
   await comparar(pag, "?j=san-luis,salta&r=salud");
   assert.ok((await pag.textContent("#saltos")).includes("San Luis (2024, 2025)."));
-  await pag.selectOption("#rubro", "total");
-  assert.equal(await pag.isVisible("#saltos"), false);
+  await pag.click('.punto-fila[data-rubro="salud"]');
+  assert.equal(await pag.$("#saltos"), null);
 });
 await prueba("se recorre con teclado", async (pag) => {
   await pag.goto(`${raiz}/`);
-  await pag.selectOption("#provincia", { label: "Salta" });
+  await listo(pag);
+  await pag.selectOption("#provincia", "salta");
   await pag.press("#provincia", "Tab");
   await pag.keyboard.press("Enter");
   await pag.waitForURL("**/provincia/salta/");
-  await pag.waitForSelector("#lineas svg");
-  await pag.focus("#lineas svg");
-  await pag.keyboard.press("ArrowLeft");
-  assert.ok((await pag.textContent(".globo")).startsWith("2024"));
+  await listo(pag);
+  await pag.focus('.lista [data-rubro="salud"]');
+  await pag.keyboard.press("Enter");
+  assert.ok((await pag.textContent("#frente")).startsWith("Salud"));
+});
+await prueba("los años se reproducen y se frenan", async (pag) => {
+  await ficha(pag, "salta");
+  await pag.click(".anio button");
+  await pag.waitForFunction(() => document.querySelector("#anio").value === "2018");
+  await pag.click(".anio button");
+  const a = await pag.inputValue("#anio");
+  await pag.waitForTimeout(1300);
+  assert.equal(await pag.inputValue("#anio"), a);
 });
 await prueba("sin JavaScript las fichas muestran sus datos", async (pag) => {
   await pag.goto(`${raiz}/provincia/formosa/`);
-  assert.equal(await pag.textContent(".heroe"), "$4.383.133");
+  assert.ok((await pag.textContent(".grande")).startsWith("$4.383.133"));
+  assert.ok((await pag.$$(".torta path")).length >= 8);
+  await pag.goto(`${raiz}/`);
+  assert.equal((await pag.$$(".todas a")).length, 24);
 }, { javaScriptEnabled: false });
 await prueba("todos los links internos existen", async (pag) => {
   const vistos = new Set(), cola = [`${BASE}/`];
@@ -175,7 +262,8 @@ for (const [tema, ancho] of [["light", 1200], ["dark", 1200], ["light", 360], ["
   await prueba(`accesibilidad y ancho: ${tema}, ${ancho}px`, async (pag) => {
     for (const p of PAGINAS) {
       await pag.goto(raiz + p);
-      if (p.includes("comparar")) await pag.waitForSelector("#barras > li");
+      if (p.includes("comparar")) await pag.waitForSelector(".punto-fila");
+      else await listo(pag);
       const sobra = await pag.evaluate(() => document.documentElement.scrollWidth - innerWidth);
       assert.ok(sobra <= 0, `${p} se desborda ${sobra}px`);
       await pag.evaluate(axe);
@@ -184,7 +272,7 @@ for (const [tema, ancho] of [["light", 1200], ["dark", 1200], ["light", 360], ["
     }
   }, { colorScheme: tema, viewport: { width: ancho, height: 800 } });
 }
-if (process.env.CAPTURAS) for (const [n, p, w, tema] of [["inicio", "/", 1200, "light"], ["comparar", "/comparar/", 1200, "light"], ["comparar-movil", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", 360, "dark"], ["ficha", "/provincia/buenos-aires/", 1200, "light"], ["ficha-movil", "/provincia/la-pampa/", 360, "light"], ["metodologia", "/metodologia/", 1200, "light"]]) {
+if (process.env.CAPTURAS) for (const [n, p, w, tema] of [["inicio-movil", "/", 360, "light"], ["inicio-oscuro", "/", 1200, "dark"], ["cuatro", "/comparar/?j=caba,buenos-aires,formosa,salta&r=salud", 1200, "light"], ["ficha-oscura", "/provincia/caba/", 1200, "dark"], ["inicio", "/", 1200, "light"], ["comparar", "/comparar/", 1200, "light"], ["ficha-media", "/provincia/salta/", 768, "light"], ["comparar-movil", "/comparar/?j=caba,buenos-aires,formosa,la-pampa", 360, "dark"], ["ficha", "/provincia/buenos-aires/", 1200, "light"], ["ficha-movil", "/provincia/la-pampa/", 360, "light"], ["metodologia", "/metodologia/", 1200, "light"]]) {
   const ctx = await navegador.newContext({ viewport: { width: w, height: 900 }, colorScheme: tema });
   const pag = await ctx.newPage();
   await pag.goto(raiz + p, { waitUntil: "networkidle" });

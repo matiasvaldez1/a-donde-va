@@ -4,7 +4,7 @@ export type Medida = (typeof MEDIDAS)[number];
 /** Valores por año, en el orden de `anios`. */
 export type Serie = Record<Medida, (number | null)[]> & { estado: Estado[] };
 export interface Aviso { jurisdiccion: string; anio: number; planilla: string; efecto: string; cita: string; url: string }
-export interface Jurisdiccion { id: string; nombre: string; corto: string }
+export interface Jurisdiccion { id: string; nombre: string; corto: string; sigla: string }
 export interface Paquete {
   anios: number[];
   jurisdicciones: Jurisdiccion[];

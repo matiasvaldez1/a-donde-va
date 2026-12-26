@@ -1,74 +1,17 @@
 ---
 import Pagina from "../../layouts/Pagina.astro";
 import Limites from "../../components/Limites.astro";
-import Reparto from "../../components/Reparto.astro";
-import { anios, avisos, jurisdicciones, poblacion, series, ultimoAnio } from "../../lib/datos";
-import { millones, numero, pesos } from "../../lib/formato";
-import { GRUPOS } from "../../lib/rubros";
+import Ficha from "../../ui/Ficha";
+import { anios, jurisdicciones, paquete, poblacion, series, ultimoAnio } from "../../lib/datos";
+import { pesos } from "../../lib/formato";
 import { ruta } from "../../lib/sitio";
-import { TEXTO_ESTADO } from "../../lib/tipos";
-
 export const getStaticPaths = () => jurisdicciones.map((j) => ({ params: { id: j.id }, props: { j } }));
 const { j } = Astro.props;
 const i = ultimoAnio(j.id);
-const anio = anios[i];
-const atrasado = i < anios.length - 1;
-const total = series.total[j.id];
-const citas = new Map(avisos.filter((a) => a.jurisdiccion === j.id && (a.anio === anio || (atrasado && a.anio === anios.at(-1))))
-  .map((a) => [a.cita, a.url]));
-const lugar = j.id === "caba" ? "la Ciudad" : "la provincia";
-const otra = j.id === "caba" ? "buenos-aires" : "caba";
-const evolucion = { anios, valores: total.real, estados: total.estado };
+const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)).map((a) => [a, poblacion.get(`${j.id}/${a}`)!]));
 ---
 <Pagina titulo={j.nombre} imagen={j.id}
-  descripcion={`En ${anio}, ${j.nombre} gastó ${pesos(total.habitante[i]!)} por habitante. En qué se fue y de dónde salió la plata.`}>
-  <section>
-    <h1>{j.nombre}</h1>
-    <p class="heroe">{pesos(total.habitante[i]!)}</p>
-    <p>gastó {lugar} por habitante en {anio}. Son {millones(total.total[i]!)} en total, para {numero(poblacion.get(`${j.id}/${anio}`)!)} personas.</p>
-    {atrasado && <p class="nota"><strong>No hay datos de {anios.at(-1)}.</strong> Mostramos {anio}, el último año disponible. No conviene compararlo con {anios.at(-1)} porque hubo inflación en el medio.</p>}
-    {j.id === "caba" && <p class="nota"><strong>CABA también hace de municipio.</strong> Su gasto incluye limpieza, alumbrado, plazas y calles, que en las provincias suelen pagar los municipios.</p>}
-    {citas.size > 0 && (
-      <details class="nota">
-        <summary>Qué advierte la fuente oficial sobre estos datos</summary>
-        {[...citas].map(([cita, url]) => <p>«{cita}» <a href={url}>Ver planilla</a></p>)}
-      </details>
-    )}
-    <p><a class="boton" href={ruta(`/comparar/?j=${j.id},${otra}&a=${anio}`)}>Comparar con otras provincias</a></p>
-  </section>
-
-  {GRUPOS.map((grupo) => <Reparto grupo={grupo} jid={j.id} i={i} anio={anio} />)}
-
-  <section aria-labelledby="evolucion">
-    <h2 id="evolucion">¿Cómo cambió el gasto?</h2>
-    <p class="suave">Gasto total en billones de pesos de 2025, ajustado por inflación. Un punto vacío es un año que la fuente estimó o podría haber estimado. Las diferencias menores a 6% entran en el margen de error del ajuste.</p>
-    <div class="grafico" id="lineas" data-serie={JSON.stringify(evolucion)}></div>
-    <details>
-      <summary>Ver la tabla</summary>
-      <div class="desborde"><table>
-        <thead><tr><th>Año</th><th class="n">En pesos de 2025</th><th class="n">En pesos de cada año</th><th>Estado</th></tr></thead>
-        <tbody>
-          {anios.map((a, k) => (
-            <tr>
-              <th>{a}</th>
-              <td class="n">{total.real[k] === null ? "Sin dato" : millones(total.real[k]!)}</td>
-              <td class="n">{total.total[k] === null ? "Sin dato" : millones(total.total[k]!)}</td>
-              <td>{TEXTO_ESTADO[total.estado[k]] || "informado"}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
-    </details>
-  </section>
+  descripcion={`En ${anios[i]}, ${j.nombre} gastó ${pesos(series.total[j.id].habitante[i]!)} por habitante. Mirá a dónde fue y de dónde salió.`}>
+  <Ficha client:load propio={paquete({ jids: [j.id] })} jid={j.id} base={ruta("")} inicio={i} poblacion={pob} />
   <Limites caba={j.id === "caba"} />
 </Pagina>
-<script>
-  import { dibujarLineas } from "../../lib/lineas";
-  import { decimal, millones } from "../../lib/formato";
-  const caja = document.querySelector<HTMLElement>("#lineas")!;
-  const { anios, valores, estados } = JSON.parse(caja.dataset.serie!);
-  dibujarLineas(caja, {
-    anios, titulo: "Gasto total por año, en pesos de 2025", formato: millones, eje: (v) => decimal(v / 1e6),
-    lineas: [{ nombre: "", color: "var(--s1)", valores, estados }],
-  });
-</script>

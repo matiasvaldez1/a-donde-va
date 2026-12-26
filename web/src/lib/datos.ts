@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { RUBROS } from "./rubros";
+import { SERIES } from "./rubros";
 import type { Aviso, Estado, Jurisdiccion, Medida, Paquete, Serie } from "./tipos";
 
 const CARPETA = resolve(process.cwd(), "../datos");
@@ -14,9 +14,16 @@ function filas(nombre: string): Record<string, string>[] {
   return resto.map((f) => Object.fromEntries(cab.map((c, i) => [c, f[i]])));
 }
 
+const SIGLAS: Record<string, string> = {
+  caba: "CABA", "buenos-aires": "BA", catamarca: "CAT", cordoba: "CBA", corrientes: "COR", chaco: "CHA", chubut: "CHU",
+  "entre-rios": "ER", formosa: "FSA", jujuy: "JUJ", "la-pampa": "LP", "la-rioja": "LR", mendoza: "MZA", misiones: "MIS",
+  neuquen: "NQN", "rio-negro": "RN", salta: "SAL", "san-juan": "SJ", "san-luis": "SL", "santa-cruz": "SC",
+  "santa-fe": "SF", "santiago-del-estero": "SGO", tucuman: "TUC", "tierra-del-fuego": "TDF",
+};
 export const jurisdicciones: Jurisdiccion[] = filas("jurisdicciones.csv").map((j) => ({
   id: j.id,
   nombre: j.id === "buenos-aires" ? "Provincia de Buenos Aires" : j.nombre,
+  sigla: SIGLAS[j.id],
   corto: j.id === "caba" ? "CABA" : j.id === "buenos-aires" ? "Prov. de Buenos Aires" : j.nombre,
 }));
 
@@ -52,21 +59,27 @@ function serie(planilla: string, conceptos: string[], jid: string): Serie {
 }
 
 export const series: Paquete["series"] = Object.fromEntries(
-  RUBROS.map((r) => [r.id, Object.fromEntries(jurisdicciones.map((j) => [j.id, serie(r.planilla, r.conceptos, j.id)]))]),
+  SERIES.map((r) => [r.id, Object.fromEntries(jurisdicciones.map((j) => [j.id, serie(r.planilla, r.conceptos, j.id)]))]),
 );
 
 const redondo = (v: number | null, d: number) => (v === null ? null : Number(v.toFixed(d)));
-export const paquete = (): Paquete => ({
-  anios,
-  jurisdicciones,
-  avisos,
-  series: Object.fromEntries(Object.entries(series).map(([r, porJ]) => [r, Object.fromEntries(
-    Object.entries(porJ).map(([j, s]) => [j, {
-      habitante: s.habitante, estado: s.estado,
-      cada100: s.cada100.map((v) => redondo(v, 2)), total: s.total.map((v) => redondo(v, 1)), real: s.real.map((v) => redondo(v, 1)),
-    }]),
-  )])),
-});
+interface Recorte { jids?: string[]; rubros?: string[]; anios?: number[] }
+/** Datos para el navegador. Con un recorte, solo lo que hace falta para el primer dibujo. */
+export function paquete({ jids, rubros, anios: soloAnios = anios }: Recorte = {}): Paquete {
+  const pos = soloAnios.map((a) => anios.indexOf(a));
+  const cortar = <T, U>(v: T[], f: (x: T) => U) => pos.map((i) => f(v[i]));
+  return {
+    anios: soloAnios,
+    jurisdicciones: [...jurisdicciones].sort((a, b) => a.id.localeCompare(b.id)),
+    avisos: avisos.filter((a) => (!jids || jids.includes(a.jurisdiccion)) && soloAnios.includes(a.anio)),
+    series: Object.fromEntries(Object.entries(series).filter(([r]) => !rubros || rubros.includes(r)).map(([r, porJ]) => [r, Object.fromEntries(
+      Object.entries(porJ).filter(([j]) => !jids || jids.includes(j)).map(([j, s]) => [j, {
+        habitante: cortar(s.habitante, (v) => v), estado: cortar(s.estado, (v) => v),
+        cada100: cortar(s.cada100, (v) => redondo(v, 2)), total: cortar(s.total, (v) => redondo(v, 1)), real: cortar(s.real, (v) => redondo(v, 1)),
+      }]),
+    )])),
+  };
+}
 
 /** Posición del último año con datos de gasto. */
 export function ultimoAnio(jid: string) {

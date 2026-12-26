@@ -3,10 +3,10 @@ import "../styles/base.css";
 import { NOMBRE, REPO, ruta } from "../lib/sitio";
 interface Props { titulo?: string; descripcion: string; imagen?: string }
 const { titulo, descripcion, imagen = "inicio" } = Astro.props;
-const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia`;
+const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia, en un mapa`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const img = new URL(ruta(`/og/${imagen}.png`), Astro.site);
-const enlaces = [["/comparar/", "Comparar"], ["/metodologia/", "Metodología y datos"]];
+const enlaces = [["/comparar/", "Comparar"], ["/metodologia/", "Datos y método"]];
 ---
 <!doctype html>
 <html lang="es-AR">

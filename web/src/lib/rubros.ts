@@ -2,83 +2,89 @@ export type Planilla = "funcion" | "economica";
 export interface Rubro {
   id: string;
   nombre: string;
+  corto: string;
   ayuda: string;
   planilla: Planilla;
   conceptos: string[];
+  /** Variable de color. Un rubro conserva su color en todas las provincias y pantallas. */
+  color: string;
+  partes?: { id: string; nombre: string }[];
 }
 export interface Grupo {
   id: string;
   titulo: string;
   corto: string;
-  unidad: string;
+  verbo: string;
   rubros: Rubro[];
 }
 
-const r = (planilla: Planilla) => (id: string, nombre: string, ayuda: string, conceptos = [id]): Rubro => ({
-  id, nombre, ayuda, planilla, conceptos,
+const hacer = (planilla: Planilla) => (id: string, corto: string, nombre: string, color: number, ayuda: string, partes?: [string, string][]): Rubro => ({
+  id, corto, nombre, ayuda, planilla,
+  color: color ? `var(--r${color})` : "var(--r-otros)",
+  conceptos: partes?.map((p) => p[0]) ?? [id],
+  partes: partes?.map(([i, n]) => ({ id: i, nombre: n })),
 });
-const f = r("funcion");
-const e = r("economica");
+const f = hacer("funcion");
+const e = hacer("economica");
 
-export const TOTAL_GASTO = f("total", "Gasto total", "Todo lo que gastó el gobierno provincial en el año.");
-export const TOTAL_INGRESOS = e("ingresos_totales", "Ingresos totales", "Todo lo que recaudó o recibió en el año.");
+export const TOTAL_GASTO = f("total", "Todo", "Gasto total", 0, "Todo lo que gastó el gobierno provincial en el año.");
+export const TOTAL_INGRESOS = e("ingresos_totales", "Todo", "Ingresos totales", 0, "Todo lo que recaudó o recibió en el año.");
 
-// Cada grupo reparte su total completo: las partes suman $100
+// Cada grupo reparte su total completo: las partes suman $100.
+// El orden es el de los colores, que está validado para daltonismo entre vecinos.
 export const GRUPOS: Grupo[] = [
   {
-    id: "destino",
-    titulo: "¿En qué se gasta?",
-    corto: "Destino del gasto",
-    unidad: "gastados",
+    id: "destino", titulo: "A qué va", corto: "A qué va", verbo: "gasta",
     rubros: [
-      f("educacion_cultura", "Educación y cultura", "Escuelas, docentes, universidades provinciales y cultura."),
-      f("salud", "Salud", "Hospitales, centros de salud y programas sanitarios."),
-      f("seguridad", "Seguridad", "Policía provincial, servicio penitenciario y afines."),
-      f("seguridad_social", "Jubilaciones y pensiones", "Cajas previsionales provinciales. Es cero donde la caja pasó a la Nación."),
-      f("administracion", "Administración gubernamental", "Gobierno, Legislatura y Justicia. Puede incluir plata que se pasa a los municipios, así que no mide burocracia."),
-      f("servicios_economicos", "Servicios económicos", "Rutas, transporte, energía, producción y turismo."),
-      f("asistencia_social", "Asistencia social", "Programas sociales, alimentarios y de niñez."),
-      f("vivienda_urbanismo", "Vivienda y urbanismo", "Construcción de viviendas y obras urbanas de la provincia."),
-      f("otros_servicios_urbanos", "Otros servicios urbanos", "Limpieza, alumbrado y similares. Fuera de CABA suelen estar a cargo de los municipios, que acá no se cuentan."),
-      f("agua_alcantarillado", "Agua y cloacas", "Redes de agua potable y saneamiento."),
-      f("deuda_publica", "Intereses de la deuda", "Intereses y gastos de la deuda. No incluye la devolución del capital."),
-      f("trabajo", "Trabajo", "Políticas de empleo y relaciones laborales."),
-      f("ciencia_tecnica", "Ciencia y técnica", "Investigación y desarrollo."),
+      f("educacion_cultura", "Educación", "Educación y cultura", 1, "Escuelas, docentes, universidades provinciales y cultura."),
+      f("seguridad_social", "Jubilaciones", "Jubilaciones y pensiones", 2, "Cajas previsionales de la provincia. Es cero donde la caja pasó a la Nación."),
+      f("salud", "Salud", "Salud", 3, "Hospitales, centros de salud y programas sanitarios."),
+      f("ciudad", "Vivienda y agua", "Vivienda, agua y servicios urbanos", 4, "Fuera de CABA, buena parte de estos servicios está a cargo de los municipios, que acá no se cuentan.",
+        [["vivienda_urbanismo", "Vivienda y urbanismo"], ["agua_alcantarillado", "Agua y cloacas"], ["otros_servicios_urbanos", "Otros servicios urbanos"]]),
+      f("asistencia_social", "Asistencia social", "Asistencia social", 5, "Programas sociales, alimentarios y de niñez."),
+      f("servicios_economicos", "Rutas y economía", "Rutas, energía y economía", 6, "Rutas, transporte, energía, producción y turismo."),
+      f("administracion", "Administración", "Gobierno y Justicia", 7, "Gobierno, Legislatura y Justicia. Puede incluir plata que se pasa a los municipios, así que no mide burocracia."),
+      f("seguridad", "Seguridad", "Seguridad", 8, "Policía provincial, servicio penitenciario y afines."),
+      f("otros_gastos", "Otros", "Deuda y otros", 0, "Intereses de la deuda, trabajo, y ciencia y técnica.",
+        [["deuda_publica", "Intereses de la deuda"], ["trabajo", "Trabajo"], ["ciencia_tecnica", "Ciencia y técnica"]]),
     ],
   },
   {
-    id: "uso",
-    titulo: "¿En qué forma se gasta?",
-    corto: "Forma del gasto",
-    unidad: "gastados",
+    id: "uso", titulo: "Cómo se usa", corto: "Cómo se usa", verbo: "gasta",
     rubros: [
-      e("personal", "Sueldos", "Personal de la administración provincial, incluidos docentes, policías y salud."),
-      e("bienes_y_servicios", "Compras y servicios", "Insumos, contratos y servicios.", ["bienes_consumo", "servicios"]),
-      e("prestaciones_seguridad_social", "Jubilaciones y pensiones", "Pagos de las cajas previsionales provinciales."),
-      e("a_publico", "Transferencias a otros organismos públicos", "Puede incluir a los municipios. La fuente no lo desagrega.", ["transferencias_corrientes_publico", "transferencias_capital_publico"]),
-      e("a_privado", "Transferencias al sector privado", "Subsidios, ayudas a personas y escuelas de gestión privada.", ["transferencias_corrientes_privado", "transferencias_capital_privado"]),
-      e("inversion_real_directa", "Obras y equipamiento", "Inversión que ejecuta la provincia. No incluye las obras que pagan los municipios."),
-      e("intereses_y_rentas", "Intereses de la deuda", "Intereses y otras rentas pagadas."),
-      e("inversion_financiera", "Inversión financiera", "Préstamos otorgados y aportes a empresas o fondos."),
-      e("a_externo", "Transferencias al exterior", "Pagos a organismos de otros países.", ["transferencias_corrientes_externo", "transferencias_capital_externo"]),
+      e("personal", "Sueldos", "Sueldos", 1, "Personal de la provincia, incluidos docentes, policías y salud."),
+      e("prestaciones_seguridad_social", "Jubilaciones", "Jubilaciones y pensiones", 2, "Pagos de las cajas previsionales provinciales."),
+      e("bienes_y_servicios", "Compras", "Compras y servicios", 3, "Insumos, contratos y servicios.", [["servicios", "Servicios"], ["bienes_consumo", "Insumos"]]),
+      e("a_privado", "A privados", "Transferencias a personas y privados", 4, "Subsidios, ayudas a personas y escuelas de gestión privada.",
+        [["transferencias_corrientes_privado", "Para gastos corrientes"], ["transferencias_capital_privado", "Para obras"]]),
+      e("a_publico", "A otros organismos", "Transferencias a otros organismos públicos", 5, "Puede incluir a los municipios. La fuente no lo desagrega.",
+        [["transferencias_corrientes_publico", "Para gastos corrientes"], ["transferencias_capital_publico", "Para obras"]]),
+      e("inversion_real_directa", "Obras", "Obras y equipamiento", 6, "Inversión que ejecuta la provincia. No incluye las obras que pagan los municipios."),
+      e("intereses_y_rentas", "Intereses", "Intereses de la deuda", 7, "Intereses y otras rentas pagadas. No incluye la devolución del capital."),
+      e("otros_usos", "Otros", "Otros usos", 0, "Préstamos, aportes a empresas y pagos al exterior.",
+        [["inversion_financiera", "Inversión financiera"], ["transferencias_corrientes_externo", "Al exterior, corrientes"], ["transferencias_capital_externo", "Al exterior, para obras"]]),
     ],
   },
   {
-    id: "ingresos",
-    titulo: "¿De dónde sale la plata?",
-    corto: "Origen de los ingresos",
-    unidad: "que ingresan",
+    id: "ingresos", titulo: "De dónde sale", corto: "De dónde sale", verbo: "recibe",
     rubros: [
-      e("tributarios_provinciales", "Impuestos propios", "Ingresos Brutos, inmobiliario, patentes y sellos."),
-      e("tributarios_nacionales", "Impuestos nacionales", "Coparticipación y otros impuestos que recauda la Nación y reparte."),
-      e("contribuciones_seguridad_social", "Aportes jubilatorios", "Aportes y contribuciones a la caja provincial."),
-      e("regalias", "Regalías", "Pagos por petróleo, gas, minería y energía."),
-      e("transferencias_recibidas", "Transferencias recibidas", "Envíos corrientes y para obras, por fuera de los impuestos que se reparten.", ["transferencias_corrientes_recibidas", "transferencias_capital_recibidas"]),
-      e("rentas_cobradas", "Rentas financieras", "Intereses y dividendos cobrados."),
-      e("otros_ingresos", "Otros ingresos", "Tasas, multas, ventas y recursos de capital.", ["otros_no_tributarios", "venta_bienes_servicios", "recursos_propios_capital", "disminucion_inversion_financiera"]),
+      e("tributarios_provinciales", "Impuestos propios", "Impuestos propios", 1, "Ingresos Brutos, inmobiliario, patentes y sellos."),
+      e("tributarios_nacionales", "Impuestos nacionales", "Impuestos nacionales", 2, "Coparticipación y otros impuestos que recauda la Nación y reparte."),
+      e("contribuciones_seguridad_social", "Aportes jubilatorios", "Aportes jubilatorios", 3, "Aportes y contribuciones a la caja provincial."),
+      e("regalias", "Regalías", "Regalías", 4, "Pagos por petróleo, gas, minería y energía."),
+      e("transferencias_recibidas", "Transferencias", "Transferencias recibidas", 5, "Envíos por fuera de los impuestos que se reparten.",
+        [["transferencias_corrientes_recibidas", "Para gastos corrientes"], ["transferencias_capital_recibidas", "Para obras"]]),
+      e("rentas_cobradas", "Rentas", "Rentas financieras", 6, "Intereses y dividendos cobrados."),
+      e("otros_ingresos", "Otros", "Otros ingresos", 0, "Tasas, multas, ventas y recursos de capital.",
+        [["otros_no_tributarios", "Tasas, multas y otros"], ["venta_bienes_servicios", "Ventas"], ["recursos_propios_capital", "Venta de activos"], ["disminucion_inversion_financiera", "Recupero de préstamos"]]),
     ],
   },
 ];
 
 export const totalDe = (g: Grupo) => (g.id === "ingresos" ? TOTAL_INGRESOS : TOTAL_GASTO);
 export const RUBROS = [TOTAL_GASTO, TOTAL_INGRESOS, ...GRUPOS.flatMap((g) => g.rubros)];
+/** Rubros más sus partes: todo lo que necesita el navegador. */
+export const SERIES = [
+  ...RUBROS.map((r) => ({ id: r.id, planilla: r.planilla, conceptos: r.conceptos })),
+  ...RUBROS.flatMap((r) => (r.partes ?? []).map((p) => ({ id: p.id, planilla: r.planilla, conceptos: [p.id] }))),
+];

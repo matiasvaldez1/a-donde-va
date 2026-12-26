@@ -14,9 +14,9 @@ const agrupados = Object.values(avisos.reduce<Record<string, { cita: string; url
 }, {})).sort((a, b) => Math.max(...b.anios) - Math.max(...a.anios));
 const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1 ? `${v[0]} a ${v.at(-1)}` : `${v[0]}`; };
 ---
-<Pagina titulo="Metodología y datos" descripcion="De dónde sale cada número, cómo se calcula, qué falta y cómo descargar los datos.">
+<Pagina titulo="Datos y método" descripcion="De dónde sale cada número, cómo se calcula, qué falta y cómo descargar los datos.">
   <section class="texto">
-    <h1>Metodología y datos</h1>
+    <h1>Datos y método</h1>
     <p>Todos los montos salen de planillas del Ministerio de Economía de la Nación, que reúne lo que informa cada provincia. La población y los precios son del INDEC. No corregimos ninguna cifra oficial.</p>
   </section>
   <section class="texto">
@@ -35,10 +35,12 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
   <section class="texto">
     <h2>Qué hay que tener en cuenta</h2>
     <ul>
+      <li>Para que los gráficos se lean, juntamos rubros chicos, como «Vivienda, agua y servicios urbanos» o «Deuda y otros». En la ficha, al tocarlos se ven sus partes. Las descargas traen todo por separado.</li>
+      <li>El mapa usa los límites provinciales del Instituto Geográfico Nacional, simplificados. No dibuja la Antártida Argentina por una cuestión de escala.</li>
       <li>Son cifras provisorias de la administración pública no financiera de cada provincia. No incluyen el gasto propio de los municipios, y la Nación puede revisarlas.</li>
       <li>El destino del gasto y su forma vienen de dos planillas distintas. En 2024 sus totales difieren en 17 jurisdicciones, hasta 3,75% en Tucumán. Nunca las mezclamos en una misma cuenta.</li>
       <li>Un $0 es lo que informó la fuente en ese rubro. Puede haber gasto registrado en otro rubro u otro nivel de gobierno.</li>
-      <li>Una provincia puede cambiar el rubro en el que anota un gasto. CABA, por ejemplo, informó $0 en otros servicios urbanos en 2017 y 2018, y más de $10 de cada $100 en 2019. Cuando el peso de un rubro cambia así de un año al otro, el comparador lo avisa junto al gráfico.</li>
+      <li>Una provincia puede cambiar el rubro en el que anota un gasto. CABA, por ejemplo, informó $0 en otros servicios urbanos en 2017 y 2018, y más de $10 de cada $100 en 2019. Cuando el peso de un rubro cambia así de un año al otro, el sitio lo avisa junto al gráfico.</li>
       <li>«Sin dato» significa que la provincia no publicó la información completa. No es un cero.</li>
     </ul>
   </section>

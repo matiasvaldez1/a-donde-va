@@ -1,65 +1,32 @@
 ---
 import Pagina from "../layouts/Pagina.astro";
 import Limites from "../components/Limites.astro";
-import { anios, jurisdicciones, series, ultimoAnio } from "../lib/datos";
-import { pesos } from "../lib/formato";
+import Inicio from "../ui/Inicio";
+import MiniTorta from "../ui/MiniTorta";
+import { anios, paquete } from "../lib/datos";
+import { GRUPOS, TOTAL_GASTO } from "../lib/rubros";
 import { ruta } from "../lib/sitio";
-const orden = [...jurisdicciones].sort((a, b) => a.id.localeCompare(b.id));
-const filas = orden.map((j) => {
-  const i = ultimoAnio(j.id);
-  return { ...j, anio: anios[i], v: series.total[j.id].habitante[i]! };
-});
-const reciente = anios.at(-1)!;
-const max = Math.max(...filas.map((f) => f.v));
+const p = paquete({ rubros: [TOTAL_GASTO.id, ...GRUPOS[0].rubros.map((r) => r.id)], anios: anios.slice(-2) });
+const de = new Map(p.jurisdicciones.map((j) => [j.id, j]));
+const destino = GRUPOS[0].rubros;
+const valores = (j: string) => destino.map((r) => p.series[r.id][j].cada100.at(-1)!);
+const CRUCES = [
+  ["caba", "buenos-aires", "Los dos lados de la General Paz"],
+  ["cordoba", "santa-fe", "Vecinas de tamaño parecido"],
+  ["neuquen", "santa-cruz", "Dos provincias petroleras"],
+];
 ---
-<Pagina descripcion="Cuánto gasta cada provincia por habitante, en qué y cómo se compara con las demás, con datos oficiales.">
-  <section>
-    <h1>¿Cuánto gasta tu provincia por vos, y en qué?</h1>
-    <p>Datos oficiales de las 23 provincias y CABA, de {anios[0]} a {reciente}, con la fuente de cada cifra.</p>
-    <form class="fila" id="elegir">
-      <div class="campo">
-        <label for="provincia">¿Dónde vivís?</label>
-        <select id="provincia">
-          <option value="">Elegí tu provincia</option>
-          {orden.map((j) => <option value={ruta(`/provincia/${j.id}/`)}>{j.nombre}</option>)}
-        </select>
-      </div>
-      <button class="principal" type="submit">Ver mi provincia</button>
-      <a class="boton" href={ruta("/comparar/")}>Comparar provincias</a>
-    </form>
-  </section>
-
-  <section aria-labelledby="todas">
-    <h2 id="todas">Gasto provincial por habitante en {reciente}</h2>
-    <p class="suave">En orden alfabético, porque no es un ranking: más gasto no quiere decir mejor gestión. Pesos corrientes.</p>
-    <ul class="barras lista">
-      {filas.map((f) => (
-        <li>
-          <a href={ruta(`/provincia/${f.id}/`)}>{f.corto}</a>
-          <span class="pista" aria-hidden="true">{f.anio === reciente && <span class="barra" style={`--v:${(100 * f.v) / max}%`}></span>}</span>
-          <span class="valor">
-            {f.anio === reciente ? pesos(f.v) : "Sin dato"}
-            {f.id === "caba" && <span class="estado">incluye gasto municipal</span>}
-            {f.anio !== reciente && <span class="estado">ver {f.anio}</span>}
-          </span>
-        </li>
-      ))}
+<Pagina descripcion="Tocá tu provincia en el mapa y mirá a dónde va cada $100 que gasta, con datos oficiales.">
+  <Inicio client:load p={p} base={ruta("")} />
+  <section aria-labelledby="cruces">
+    <h2 id="cruces">Poné dos provincias frente a frente</h2>
+    <ul class="cruces">
+      {CRUCES.map(([a, b, t]) => <li><a href={ruta(`/comparar/?j=${a},${b}`)}><span class="par">{[a, b].map((j) => <MiniTorta rubros={destino} valores={valores(j)} sigla={de.get(j)!.sigla} />)}</span><strong>{de.get(a)!.corto} y {de.get(b)!.corto}</strong><small>{t}</small></a></li>)}
     </ul>
+  </section>
+  <section aria-labelledby="todas">
+    <h2 id="todas">Todas las jurisdicciones</h2>
+    <ul class="todas">{p.jurisdicciones.map((j) => <li><a href={ruta(`/provincia/${j.id}/`)}>{j.corto}</a></li>)}</ul>
   </section>
   <Limites />
 </Pagina>
-<script>
-  document.querySelector<HTMLFormElement>("#elegir")!.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const s = document.querySelector<HTMLSelectElement>("#provincia")!;
-    if (s.value) location.href = s.value;
-    else s.focus();
-  });
-</script>
-<style>
-  .lista > li { display: grid; grid-template-columns: 12rem minmax(0, 1fr) 11rem; gap: 0.25rem 1rem; align-items: center; }
-  @media (max-width: 40rem) {
-    .lista > li { grid-template-columns: minmax(0, 1fr) auto; }
-    .lista .pista { grid-column: 1 / -1; grid-row: 2; }
-  }
-</style>

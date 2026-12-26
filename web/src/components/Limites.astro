@@ -1,12 +1,12 @@
 ---
 const { caba = true } = Astro.props;
 ---
-<section class="limite" aria-labelledby="limites">
-  <h2 id="limites">Qué no te dice este número</h2>
-  <ul class="texto">
-    <li>Gastar más no es gestionar mejor. Acá se ve la plata, no la calidad de las escuelas, los hospitales o las calles.</li>
-    <li>No está el gasto propio de los municipios, que suelen mantener calles, plazas y veredas.</li>
-    {caba && <li>CABA hace a la vez de provincia y de municipio, así que su gasto incluye servicios que en el resto del país pagan los municipios.</li>}
-    <li>Los costos cambian según la distancia, el clima y la cantidad de gente. El ajuste por inflación usa un índice nacional y no los refleja.</li>
+<section class="limites" aria-labelledby="limites">
+  <h2 id="limites">Antes de sacar conclusiones</h2>
+  <ul>
+    <li><strong>Gastar más no es gestionar mejor.</strong> Acá se ve la plata, no la calidad de las escuelas, los hospitales o las calles.</li>
+    <li><strong>Faltan los municipios.</strong> Suelen ocuparse de calles, plazas y veredas, y su gasto propio no está.</li>
+    {caba && <li><strong>CABA es provincia y municipio a la vez.</strong> Por eso su gasto incluye más servicios.</li>}
+    <li><strong>No todo cuesta igual.</strong> Cambian la distancia, el clima y la cantidad de gente. El ajuste por inflación es nacional.</li>
   </ul>
 </section>
