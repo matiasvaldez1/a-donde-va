@@ -6,7 +6,7 @@ import Comparador from "../ui/Comparador";
 import { GASTO } from "../lib/fuentes";
 import { ruta } from "../lib/sitio";
 ---
-<Pagina titulo="Comparar provincias" descripcion="Poné hasta cuatro provincias frente a frente: a qué va la plata, cómo se usa y de dónde sale.">
+<Pagina conPaquete titulo="Comparar provincias" descripcion="Poné hasta cuatro provincias frente a frente: a qué va la plata, cómo se usa y de dónde sale.">
   <div><h1>Frente a frente</h1><p class="bajada">Elegí de dos a cuatro provincias. Lo que toques en un gráfico se marca en los demás.</p></div>
   <Comparador client:only="preact" base={ruta("")}><p slot="fallback" class="cargando panel">Cargando el comparador…</p></Comparador>
   <noscript><p class="aviso">El comparador necesita JavaScript. Las <a href={ruta("/")}>fichas de cada provincia</a> y las <a href={ruta("/metodologia/")}>descargas</a> funcionan sin él.</p></noscript>

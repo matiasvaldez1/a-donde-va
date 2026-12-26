@@ -29,6 +29,14 @@ export function useAnimados(meta: number[], ms = 450) {
   return actual.length === meta.length ? actual : meta;
 }
 
+/** La última provincia elegida, para no volver a preguntarla en cada página. Se borra al cerrar la pestaña. */
+export function recordar(j: string) {
+  try { sessionStorage.setItem("provincia", j); } catch { /* sin permiso para guardar, no se recuerda */ }
+}
+export function recordada(js: { id: string }[]) {
+  try { return js.find((j) => j.id === sessionStorage.getItem("provincia"))?.id ?? null; } catch { return null; }
+}
+
 export function useAncho(inicial = 640) {
   const ref = useRef<HTMLDivElement>(null);
   const [ancho, setAncho] = useState(inicial);

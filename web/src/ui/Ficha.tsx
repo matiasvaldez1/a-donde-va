@@ -5,7 +5,7 @@ import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
 import Franja from "./Franja";
 import { Fuente, Segun } from "./Fuente";
-import { usePaquete } from "./ganchos";
+import { recordar, usePaquete } from "./ganchos";
 import Lineas from "./Lineas";
 import Lista from "./Lista";
 import Torta from "./Torta";
@@ -23,6 +23,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
   const [contra, setContra] = useState(jid === "buenos-aires" ? "cordoba" : "buenos-aires");
   // La portada enlaza a un rubro puntual
   useEffect(() => {
+    recordar(jid);
     const r = new URLSearchParams(location.search).get("r");
     const g = GRUPOS.find((x) => x.rubros.some((y) => y.id === r));
     if (g) { setGid(g.id); setRid(r); }
@@ -59,7 +60,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
           <p>{falta ? "No publicó la información completa de este año." : hayPob
             ? <>Gastó {millones(t.total[i]!)} para {numero(poblacion[anio])} personas.</>
             : <>Equivale a {millones(t.real[i]!)} de 2025. El gasto por habitante empieza en 2022.</>}</p>
-          <span class="acciones"><a class="boton" href="#consigue">Qué consigue</a><a class="boton" href={`${base}/comparar/?j=${jid},${contra}&a=${anio}`}>Comparar</a></span>
+          <span class="acciones"><a class="boton" href="#consigue">Qué consigue</a><a class="boton" href={`${base}/comparar/?j=${jid},${contra}&a=${anio}`}>Comparar</a><a class="boton" href={`${base}/#todas`}>Otra provincia</a></span>
         </div>
       </section>
 
@@ -71,7 +72,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
           <Pestanas valor={gid} alCambiar={(g) => { setGid(g); setRid(null); setResaltado(null); }} />
           <Anio anios={p.anios} valor={anio} alCambiar={(a) => setI(p.anios.indexOf(a))} />
         </div>
-        <h2 id="cien">De cada $100 que {grupo.verbo}</h2>
+        <h2 id="cien">De cada $100 que {grupo.verbo} {yo.corto}, en {anio}</h2>
         <div class="torta-y-lista">
           <Torta rubros={grupo.rubros} valores={grupo.rubros.map((r) => p.series[r.id][jid].cada100[i])} activo={rid} resaltado={resaltado}
             alResaltar={setResaltado} alElegir={elegir} descripcion={`Reparto de cada $100 en ${anio}. Los valores están en la lista.`}>

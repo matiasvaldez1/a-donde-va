@@ -1,9 +1,10 @@
-import { useState } from "preact/hooks";
+import { useLayoutEffect, useState } from "preact/hooks";
 import { pesos, redondeado } from "../lib/formato";
 import { GRUPOS, TOTAL_GASTO } from "../lib/rubros";
 import type { Paquete } from "../lib/tipos";
 import { Atencion, Elegir } from "./Controles";
 import { Fuente, Segun } from "./Fuente";
+import { recordada, recordar } from "./ganchos";
 import Mapa from "./Mapa";
 
 const DESTINO = GRUPOS[0];
@@ -14,7 +15,9 @@ const PRIMEROS = 5;
 
 /** p trae dos años: el último y el anterior, por si a una provincia le falta el último. */
 export default function Inicio({ p, base }: { p: Paquete; base: string }) {
-  const [j, setJ] = useState("buenos-aires");
+  const [j, ponerJ] = useState("buenos-aires");
+  const setJ = (id: string) => { ponerJ(id); recordar(id); };
+  useLayoutEffect(() => { const id = recordada(p.jurisdicciones); if (id) ponerJ(id); }, []);
   const [rubro, setRubro] = useState("total");
   const [todos, setTodos] = useState(false);
   const u = p.anios.length - 1;

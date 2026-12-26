@@ -364,6 +364,39 @@ await prueba("la página de método responde dudas con cifras de los datos", asy
   await pag.click('#ranking summary');
   await pag.click('#ranking a[href="#cruces"]');
 });
+await prueba("la provincia elegida se mantiene al cambiar de página", async (pag) => {
+  await pag.goto(raiz + "/");
+  await listo(pag);
+  await pag.selectOption("#provincia", "salta");
+  await pag.click(".cabecera nav a >> nth=0");
+  await pag.waitForSelector(".punto-fila");
+  assert.deepEqual([await pag.inputValue("#j0"), await pag.inputValue("#j1")], ["salta", "buenos-aires"]);
+  await pag.click(".cabecera nav a >> nth=1");
+  await listo(pag);
+  await pag.waitForFunction(() => document.querySelector("#provincia").value === "salta");
+  await pag.goto(raiz + "/resultados/?t=salud&j=jujuy");
+  await listo(pag);
+  await pag.waitForFunction(() => document.querySelector("#provincia").value === "jujuy");
+  await pag.click(".marca");
+  await listo(pag);
+  await pag.waitForFunction(() => document.querySelector("#provincia").value === "salta");
+  await ficha(pag, "chubut");
+  assert.equal(await pag.textContent("#cien"), "De cada $100 que gasta Chubut, en 2025");
+  await pag.click("text=Otra provincia");
+  await listo(pag);
+  await pag.waitForFunction(() => document.querySelector("#provincia").value === "chubut");
+});
+await prueba("el paso entre páginas es suave, salvo que se pida menos movimiento", async (pag, ctx) => {
+  await ctx.addInitScript(() => addEventListener("pagereveal", (e) => { window.__suave = !!e.viewTransition; }));
+  for (const [reducedMotion, suave] of [["no-preference", true], ["reduce", false]]) {
+    await pag.emulateMedia({ reducedMotion });
+    await pag.goto(raiz + "/");
+    await listo(pag);
+    await pag.click(".acciones .principal");
+    await pag.waitForSelector(".cartel-ancho");
+    assert.equal(await pag.evaluate(() => window.__suave), suave, reducedMotion);
+  }
+});
 const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
 await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
   for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {

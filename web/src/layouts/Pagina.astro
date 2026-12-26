@@ -2,8 +2,8 @@
 import "../styles/base.css";
 import { ARCHIVOS } from "../lib/fuentes";
 import { NOMBRE, REPO, ruta } from "../lib/sitio";
-interface Props { titulo?: string; descripcion: string; imagen?: string }
-const { titulo, descripcion, imagen = "inicio" } = Astro.props;
+interface Props { titulo?: string; descripcion: string; imagen?: string; conPaquete?: boolean }
+const { titulo, descripcion, imagen = "inicio", conPaquete = false } = Astro.props;
 const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia, en un mapa`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const img = new URL(ruta(`/og/${imagen}.png`), Astro.site);
@@ -13,10 +13,13 @@ const enlaces = [["/comparar/", "Comparar"], ["/resultados/", "Resultados"], ["/
 <html lang="es-AR">
   <head>
     <meta charset="utf-8" />
+    {/* Va acá y no en base.css: si los estilos llegan tarde, el navegador cancela el paso suave */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{completo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={url} />
+    {conPaquete && <link rel="preload" href={ruta("/datos/paquete.json")} as="fetch" crossorigin="anonymous" />}
     <link rel="icon" href={ruta("/icono.svg")} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />

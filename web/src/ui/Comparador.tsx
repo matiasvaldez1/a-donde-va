@@ -4,7 +4,7 @@ import { leerComparacion } from "../lib/lectura";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
-import { usePaquete } from "./ganchos";
+import { recordada, usePaquete } from "./ganchos";
 import { Fuente, Segun } from "./Fuente";
 import Lineas from "./Lineas";
 import Puntos, { type Lugar } from "./Puntos";
@@ -21,6 +21,8 @@ function leerLink(p: Paquete) {
   const q = new URLSearchParams(location.search);
   const validas = new Set(p.jurisdicciones.map((j) => j.id));
   const pedidas = [...new Set((q.get("j") ?? "").split(","))].filter((j) => validas.has(j)).slice(0, 4);
+  const mia = pedidas.length ? null : recordada(p.jurisdicciones);
+  if (mia) pedidas.push(mia, mia === "buenos-aires" ? "cordoba" : "buenos-aires");
   for (const j of ["caba", "buenos-aires"]) if (pedidas.length < 2 && !pedidas.includes(j)) pedidas.push(j);
   const g = GRUPOS.find((x) => x.id === q.get("g")) ?? GRUPOS[0];
   const a = Number(q.get("a"));

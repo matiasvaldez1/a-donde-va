@@ -18,7 +18,7 @@ const documentos = [...new Set<FuenteId>([...TEMAS.flatMap((t) => t.cuidado.flat
 const i = ultimoAnio(j.id);
 const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)).map((a) => [a, poblacion.get(`${j.id}/${a}`)!]));
 ---
-<Pagina titulo={j.nombre} imagen={j.id}
+<Pagina conPaquete titulo={j.nombre} imagen={j.id}
   descripcion={`En ${anios[i]}, ${j.nombre} gastó ${pesos(series.total[j.id].habitante[i]!)} por habitante. Mirá a dónde fue y de dónde salió.`}>
   <Ficha client:load propio={paquete({ jids: [j.id] })} jid={j.id} base={ruta("")} inicio={i} poblacion={pob} />
   <Consigue yo={j} js={jurisdicciones} cruces={cruces} condiciones={condiciones} base={ruta("")} />

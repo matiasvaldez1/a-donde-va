@@ -5,6 +5,7 @@ import type { Jurisdiccion } from "../lib/tipos";
 import { Atencion, Elegir } from "./Controles";
 import Dispersion from "./Dispersion";
 import { Dichos, Fuente } from "./Fuente";
+import { recordada, recordar } from "./ganchos";
 import { Anillos, Lectura, Parecidas } from "./Lectura";
 
 interface Props { js: Jurisdiccion[]; cruces: Record<TemaId, Cruce[]>; condiciones: Condicion[]; base: string }
@@ -17,9 +18,10 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
     const q = new URLSearchParams(location.search);
     const t = TEMAS.find((x) => x.id === q.get("t"));
     if (t) setTid(t.id);
-    if (js.some((x) => x.id === q.get("j"))) setJ(q.get("j")!);
+    const pedida = js.find((x) => x.id === q.get("j"))?.id ?? recordada(js);
+    if (pedida) setJ(pedida);
   }, []);
-  const cambiar = (t: TemaId, p: string) => { setTid(t); setJ(p); history.replaceState(null, "", `?t=${t}&j=${p}`); };
+  const cambiar = (t: TemaId, p: string) => { setTid(t); setJ(p); if (p !== j) recordar(p); history.replaceState(null, "", `?t=${t}&j=${p}`); };
 
   const tema = TEMAS.find((t) => t.id === tid)!;
   const filas = cruces[tid];
