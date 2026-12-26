@@ -94,7 +94,7 @@ button:hover, .boton:hover, select:hover { border-color: var(--tinta); }
 .anio label { flex: 1; min-width: 0; display: grid; }
 .anio input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--acento); }
 .anio output { font: 800 1.6rem/1 var(--vial); font-variant-numeric: tabular-nums; min-width: 4ch; }
-.fichitas { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fichitas, .fichitas > div { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
 .fichitas legend { font-size: 0.875rem; font-weight: 650; margin-bottom: 0.4rem; }
 .fichitas span { display: grid; place-items: center; min-height: 2.75rem; padding: 0.35rem 0.9rem; border-radius: 99px; background: var(--panel); border: 1.5px solid var(--eje); font-size: 0.9rem; font-weight: 600; }
 .fichitas input:checked + span { background: var(--acento); border-color: var(--acento); color: var(--sobre-acento); }
@@ -120,6 +120,9 @@ details > summary { cursor: pointer; padding-block: 0.75rem; font-weight: 600; }
 .cartel li path { fill: none; stroke: #fff; stroke-width: 2.6; }
 .cartel li b { font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums; }
 .cartel-pie { border-top: 2px solid #fff; margin-top: 0.8rem; padding-top: 0.8rem; }
+.cartel .ver-resto { width: 100%; justify-content: space-between; background: none; color: #fff; border: 0; padding: 0.35rem 0; }
+.ver-resto span { text-decoration: underline; text-underline-offset: 0.18em; }
+.ver-resto b { font-weight: 800; font-size: 1.2rem; }
 .cartel :focus-visible { outline-color: #fff; }
 .cartel-ancho { padding: clamp(1.5rem, 1rem + 2vw, 2.4rem); }
 .cartel-ancho .grande { font-size: clamp(2.2rem, 1.2rem + 4.6vw, 4.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; margin-top: 0.8rem; max-width: none; font-variant-numeric: tabular-nums; }
@@ -316,7 +319,8 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
 @media (max-width: 40rem) {
   .anillos .torta-centro b { font-size: 1.05rem; }
   .cabecera nav { gap: 1rem; font-size: 0.95rem; }
-  .sigla { font-size: 18px; }
+  .sigla { font-size: 20px; }
+  .caba .sigla { font-size: 17px; }
 }
 .temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .tema > * + * { margin-top: 0.9rem; }
@@ -355,9 +359,13 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
   .solo-celular { display: flex; }
   .ver-frente > :last-child, .ver-evolucion > :first-child { display: none; }
   .ver-evolucion > * { margin-top: 0; }
+  .cartel .resto { display: none; }
 }
 @media (max-width: 40rem) {
   .solo-compu { display: none; }
+  .mapa svg { max-width: 17rem; }
+  .fichitas > div { flex-wrap: nowrap; overflow-x: auto; margin: 0 -1rem; padding: 0.3rem 1rem; width: calc(100% + 2rem); flex: none; }
+  .fichitas > div label { flex: none; }
   .torta-y-lista .torta { max-width: 15rem; }
   .cruces { gap: 0.6rem; }
   .cruces a { grid-template-columns: 8rem minmax(0, 1fr); align-content: center; gap: 0.1rem 0.9rem; padding: 0.75rem 0.9rem; }

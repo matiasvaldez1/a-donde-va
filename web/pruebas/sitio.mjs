@@ -333,12 +333,17 @@ await prueba("las demás páginas son cortas en el celular y completas en la com
     await listo(pag);
     await pag.waitForFunction(() => !document.querySelector(".cargando"));
     const alto = await pag.evaluate(() => document.documentElement.scrollHeight / innerHeight);
-    assert.ok(alto < 7, `${r}: ${alto.toFixed(1)} pantallas`);
+    assert.ok(alto < 6.5, `${r}: ${alto.toFixed(1)} pantallas`);
     assert.equal(await pag.isVisible(s), false, r);
     await pag.setViewportSize({ width: 1200, height: 900 });
     for (const x of [s, ".fuentes .plegable li"]) assert.ok(await pag.isVisible(x), `${r} ${x}`);
   }
   await pag.setViewportSize({ width: 360, height: 780 });
+  await pag.goto(`${raiz}/`);
+  await listo(pag);
+  assert.equal(await pag.locator(".cartel li a:visible").count(), 5);
+  await pag.click(".ver-resto");
+  assert.equal(await pag.locator(".cartel li a:visible").count(), 9);
   for (const r of ["/metodologia/", "/"]) {
     await pag.goto(raiz + r);
     await pag.click(".pie a[href$='#fuentes']");

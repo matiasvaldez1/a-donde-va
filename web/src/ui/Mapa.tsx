@@ -9,7 +9,7 @@ const CABA = { x: 392, y: 372, r: 19 };
 // Siglas corridas del centro geométrico donde la forma lo pide
 const LUGAR: Record<string, [number, number]> = { salta: [186, 96], misiones: [446, 163], jujuy: [140, 40], neuquen: [57, 504] };
 // En estas la sigla no entra: va al lado, con borde del color del fondo
-const AFUERA: Record<string, [number, number]> = { "tierra-del-fuego": [212, 972], tucuman: [150, 157] };
+const AFUERA: Record<string, [number, number]> = { "tierra-del-fuego": [212, 972], tucuman: [157, 157] };
 
 /** Cinco grupos con la misma cantidad de provincias, para que Neuquén no aplaste al resto. */
 export function cortes(valores: (number | null)[]) {

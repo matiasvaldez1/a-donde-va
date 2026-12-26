@@ -9,10 +9,14 @@ import Mapa from "./Mapa";
 const DESTINO = GRUPOS[0];
 const MAPA = [TOTAL_GASTO, ...DESTINO.rubros.filter((r) => r.id !== "otros_gastos")];
 
+/** Rubros que el cartel muestra de entrada en el celular. */
+const PRIMEROS = 5;
+
 /** p trae dos años: el último y el anterior, por si a una provincia le falta el último. */
 export default function Inicio({ p, base }: { p: Paquete; base: string }) {
   const [j, setJ] = useState("buenos-aires");
   const [rubro, setRubro] = useState("total");
+  const [todos, setTodos] = useState(false);
   const u = p.anios.length - 1;
   const i = p.series.total[j].total[u] === null ? u - 1 : u;
   const js = p.jurisdicciones;
@@ -29,10 +33,14 @@ export default function Inicio({ p, base }: { p: Paquete; base: string }) {
           <div class="cartel-cab"><h2>{yo.nombre}</h2><span>{p.anios[i]}</span></div>
           <p>De cada $100 que gastó, fueron a:</p>
           <ul>
-            {filas.map(({ x, v }) => (
-              <li key={x.id}><a href={`${base}/provincia/${j}/?r=${x.id}#cien`}><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg><span>{x.nombre}</span><b>{redondeado(v)}</b></a></li>
+            {filas.map(({ x, v }, n) => (
+              <li key={x.id} class={n >= PRIMEROS && !todos ? "resto" : ""}><a href={`${base}/provincia/${j}/?r=${x.id}#cien`}><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg><span>{x.nombre}</span><b>{redondeado(v)}</b></a></li>
             ))}
           </ul>
+          <button type="button" class="ver-resto solo-celular" aria-expanded={todos} onClick={() => setTodos(!todos)}>
+            <span>{todos ? "Ver menos" : `Ver los otros ${filas.length - PRIMEROS} rubros`}</span>
+            {!todos && <b>{redondeado(filas.slice(PRIMEROS).reduce((t, f) => t + f.v, 0))}</b>}
+          </button>
           <p class="cartel-pie"><b>{pesos(p.series.total[j].habitante[i]!)}</b> por habitante en el año</p>
         </div>
         {j === "caba" && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que su gasto incluye servicios que en otros lados pagan los municipios. <Segun id="constitucion_caba" /></span></p>}
@@ -44,7 +52,7 @@ export default function Inicio({ p, base }: { p: Paquete; base: string }) {
       </div>
       <div class="inicio-mapa">
         <fieldset class="fichitas"><legend>Pintar el mapa según el gasto en</legend>
-          {MAPA.map((x) => <label key={x.id}><input type="radio" name="mapa" value={x.id} checked={x.id === rubro} onChange={() => setRubro(x.id)} /><span>{x.corto}</span></label>)}
+          <div>{MAPA.map((x) => <label key={x.id}><input type="radio" name="mapa" value={x.id} checked={x.id === rubro} onChange={() => setRubro(x.id)} /><span>{x.corto}</span></label>)}</div>
         </fieldset>
         <Mapa js={js} valores={js.map((x) => p.series[rubro][x.id].habitante[u])} elegida={j} alElegir={setJ} formato={pesos} titulo={`${r.nombre} por habitante en ${p.anios[u]}`} />
         <Fuente ids={["serie_funcion", "poblacion", "mapa"]} propio />
