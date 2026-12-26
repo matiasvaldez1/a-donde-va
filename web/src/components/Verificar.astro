@@ -18,13 +18,24 @@ const pagina = paginaPoblacion.get(jid);
 ---
 <details id="verificar">
   <summary>Verificá vos cada monto de {anio}, celda por celda</summary>
-  <p>Bajá la planilla oficial, abrí la hoja y buscá la celda. Los montos están en millones de pesos de {anio}, tal como los publica el Ministerio de Economía.{pagina && <> La población está en la <a href={`${ARCHIVOS.poblacion.url}#page=${pagina}`}>página {pagina} del PDF del INDEC</a>.</>}</p>
+  <p>Bajá la planilla, abrí la hoja de la provincia y buscá la celda. Los montos están en millones de pesos de {anio}, tal como los publica el Ministerio de Economía.{pagina && <> La población está en la <a href={`${ARCHIVOS.poblacion.url}#page=${pagina}`}>página {pagina} del PDF del INDEC</a>.</>}</p>
   {grupos.map((g) => (
     <div class="desborde" tabindex="0" role="region" aria-label={`Celdas de ${g.titulo}`}><table>
-      <caption>{g.titulo}</caption>
-      <thead><tr><th>Rubro</th><th class="n">Millones de pesos</th><th>Planilla</th><th>Hoja</th><th>Celda</th></tr></thead>
-      <tbody>{g.filas.map((f) => <tr data-celda={`${f.fuente}/${f.celda}`}><th>{f.nombre}</th><td class="n">{f.monto === null ? "Sin dato" : monto.format(f.monto)}</td><td><a href={ARCHIVOS[f.fuente].url}>{ARCHIVOS[f.fuente].corto}</a></td><td>{f.hoja}</td><td>{f.celda}</td></tr>)}</tbody>
+      <caption>{g.titulo}: <a href={ARCHIVOS[g.filas[0].fuente].url}>bajar la planilla</a> y abrir la hoja «{g.filas[0].hoja}»</caption>
+      <thead><tr><th>Rubro</th><th>Celda</th><th class="n">Millones de pesos</th></tr></thead>
+      <tbody>{g.filas.map((f) => <tr data-celda={`${f.fuente}/${f.celda}`} data-hoja={f.hoja}><th>{f.nombre}</th><td><strong>{f.celda}</strong></td><td class="n">{f.monto === null ? "Sin dato" : monto.format(f.monto)}</td></tr>)}</tbody>
     </table></div>
   ))}
   <p>Los demás años están en <a href={ruta("/datos/montos.csv")} download>montos.csv</a>, también con hoja y celda.</p>
 </details>
+<script>
+  const abrir = () => {
+    if (location.hash !== "#verificar") return;
+    const d = document.querySelector<HTMLDetailsElement>("#verificar")!;
+    d.open = true;
+    d.scrollIntoView();
+  };
+  abrir();
+  addEventListener("hashchange", abrir);
+  document.querySelectorAll('a[href="#verificar"]').forEach((a) => a.addEventListener("click", () => setTimeout(abrir)));
+</script>

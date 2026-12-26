@@ -25,6 +25,7 @@ const CRUCES = [
     <ul class="cruces">
       {CRUCES.map(([a, b, t]) => <li><a href={ruta(`/comparar/?j=${a},${b}`)}><span class="par">{[a, b].map((j) => <MiniTorta rubros={destino} valores={valores(j)} sigla={de.get(j)!.sigla} />)}</span><strong>{de.get(a)!.corto} y {de.get(b)!.corto}</strong><small>{t}</small></a></li>)}
     </ul>
+    <ul class="colores">{destino.map((r) => <li><i class="muestra" style={`background:${r.color}`} />{r.corto}</li>)}</ul>
     <Fuente ids={["serie_funcion"]} propio />
   </section>
   <section class="cartel llamado" aria-labelledby="resultados">
@@ -33,7 +34,7 @@ const CRUCES = [
     <a class="boton" href={ruta("/resultados/")}>Ver gasto y resultados</a>
   </section>
   <section aria-labelledby="todas">
-    <h2 id="todas">Todas las jurisdicciones</h2>
+    <h2 id="todas">Las 23 provincias y CABA</h2>
     <ul class="todas">{p.jurisdicciones.map((j) => <li><a href={ruta(`/provincia/${j.id}/`)}>{j.corto}</a></li>)}</ul>
   </section>
   <Limites />

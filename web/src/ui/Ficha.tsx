@@ -1,5 +1,5 @@
-import { useState } from "preact/hooks";
-import { cada100, decimal, escala, millones, numero, pesos } from "../lib/formato";
+import { useEffect, useState } from "preact/hooks";
+import { cada100, contraste, decimal, escala, millones, numero, pesos } from "../lib/formato";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas } from "./Controles";
@@ -20,6 +20,12 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
   const [rid, setRid] = useState<string | null>(null);
   const [resaltado, setResaltado] = useState<string | null>(null);
   const [contra, setContra] = useState(jid === "buenos-aires" ? "cordoba" : "buenos-aires");
+  // La portada enlaza a un rubro puntual
+  useEffect(() => {
+    const r = new URLSearchParams(location.search).get("r");
+    const g = GRUPOS.find((x) => x.rubros.some((y) => y.id === r));
+    if (g) { setGid(g.id); setRid(r); }
+  }, []);
   const js = p.jurisdicciones;
   const yo = js.find((j) => j.id === jid)!;
   const otra = js.find((j) => j.id === contra)!;
@@ -72,7 +78,10 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
               : enTorta ? <><b>{cada100(p.series[enTorta.id][jid].cada100[i]!)}</b><span>{enTorta.corto}</span></>
               : <><b>$100</b><span>Tocá un color</span></>}
           </Torta>
-          <Lista p={p} jid={jid} i={i} rubros={grupo.rubros} activo={rid} resaltado={resaltado} alResaltar={setResaltado} alElegir={elegir} />
+          <div>
+            <p class="chico suave">Tocá un rubro para ver cuánto es por habitante y en total.</p>
+            <Lista p={p} jid={jid} i={i} rubros={grupo.rubros} activo={rid} resaltado={resaltado} alResaltar={setResaltado} alElegir={elegir} />
+          </div>
         </div>
         <Citas avisos={p.avisos.filter((a) => a.jurisdiccion === jid && a.anio === anio)} js={[yo]} />
         <Fuente ids={[gid === "destino" ? "serie_funcion" : "serie_economica"]} propio />
@@ -86,16 +95,14 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
           {completo ? <>
             <Franja js={js} valores={js.map((j) => completo.series[activo.id][j.id][medida][i])} propia={jid} contra={contra} alContra={setContra} formato={formato} titulo={activo.nombre} />
             <Elegir js={js.filter((j) => j.id !== jid)} valor={contra} alCambiar={setContra} etiqueta="Comparar con" id="contra" />
-            {mio !== null && suyo !== null && mio > 0 && suyo > 0 && <p class="frase">{yo.corto} {grupo.verbo} <strong>{
-              Math.max(mio, suyo) / Math.min(mio, suyo) < 1.06 ? "casi lo mismo que" : mio > suyo ? `${decimal(mio / suyo)} veces lo de` : `${decimal((100 * mio) / suyo)}% de lo de`
-            }</strong> {otra.corto}{hayPob ? " por habitante" : " de cada $100"}.</p>}
+            {mio !== null && suyo !== null && mio > 0 && suyo > 0 && <p class="frase">{yo.corto} {grupo.verbo} <strong>{contraste(mio, suyo)}</strong> {otra.corto}{hayPob ? " por habitante" : " de cada $100"}.</p>}
             {(contra === "caba" || jid === "caba") && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que paga servicios que en las provincias no están en esta cuenta.</span></p>}
           </> : <p class="cargando">{carga === "error" ? "No se pudieron cargar las demás provincias. Recargá la página." : "Cargando las demás provincias…"}</p>}
           <Fuente ids={hayPob ? [planilla, "poblacion"] : [planilla]} propio />
         </section>
         <section class="panel" aria-labelledby="evolucion">
           <h2 id="evolucion">{activo.nombre}: año por año</h2>
-          <p class="suave">En {u.unidad}. Los puntos vacíos son años con estimaciones.</p>
+          <p class="suave">En {u.unidad}. Es el total de la provincia, no por habitante. Los puntos vacíos son años con estimaciones.</p>
           <Lineas anios={p.anios} titulo={`${activo.nombre} por año`} anio={anio} alAnio={(a) => setI(p.anios.indexOf(a))} formato={millones} eje={(v) => decimal(v / u.div)}
             lineas={[{ sigla: yo.sigla, nombre: yo.corto, trazo: 0, valores: s.real, estados: s.estado }]} />
           {bruscos.length > 0 && <p class="aviso"><Atencion /><span><strong>Cambio brusco en {bruscos.join(", ")}.</strong> Puede ser real o que el gasto se haya anotado en otro rubro. La fuente no lo aclara.</span></p>}

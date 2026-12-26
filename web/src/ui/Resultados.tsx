@@ -59,17 +59,17 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
       </section>
 
       <section class="dos" aria-label="Quiénes rinden más y menos">
-        <div class="panel" id="mas"><h2>Obtienen más sin gastar más</h2><p class="suave">Mejores resultados que sus parecidas, con un gasto igual o menor.</p>{chips("mas")}</div>
-        <div class="panel" id="menos"><h2>Obtienen menos sin gastar menos</h2><p class="suave">Peores resultados que sus parecidas, con un gasto igual o mayor.</p>{chips("menos")}</div>
+        <div class="panel" id="mas"><h2>Les va mejor y gastan igual o menos</h2><p class="suave">Siempre frente a las cinco provincias más parecidas a cada una.</p>{chips("mas")}</div>
+        <div class="panel" id="menos"><h2>Les va peor y gastan igual o más</h2><p class="suave">También es una pista: no prueba que administren mal.</p>{chips("menos")}</div>
       </section>
       <section class="panel">
-        <h2>En las demás no se puede afirmar</h2>
-        <p>O gastan más y les va mejor, o gastan menos y les va peor, o la diferencia entra en el margen de error, o cambia según con cuántas se las compare.</p>
+        <h2>¿Y las demás?</h2>
+        <p>La comparación no alcanza para decir nada. Algunas gastan más y les va mejor, o al revés. En otras, la diferencia es muy chica o cambia según con cuántas provincias se las compare.</p>
         <p class="aviso"><Atencion /><span><strong>Esto es una pista, no una sentencia.</strong> Muestra dónde conviene preguntar. No prueba que el gasto cause el resultado ni que un gobierno administre mejor.</span></p>
         <h3>Qué puede torcer la comparación en {tema.nombre.toLowerCase()}</h3>
         <Dichos lista={tema.cuidado} />
         <details><summary>Ver la tabla completa</summary><div class="desborde" tabIndex={0} role="region" aria-label={`Gasto y resultados en ${tema.nombre.toLowerCase()}`}><table>
-          <thead><tr><th>Provincia</th><th class="n">Gasto {tema.gasto}</th><th class="n">Resultado</th><th class="n">Margen de error</th><th class="n">Sin cobertura médica</th></tr></thead>
+          <thead><tr><th>Provincia</th><th class="n">Gasto {tema.gasto}</th><th class="n">Resultado</th><th class="n">{tid === "educacion" ? "Margen que fijamos" : "Margen de error"}</th><th class="n">Sin cobertura médica</th></tr></thead>
           <tbody>{orden.map((f) => <tr key={f.j}><th>{de(f.j).corto}</th><td class="n">{pesos(f.gasto)}</td><td class="n">{f.resultado === null ? "Sin dato" : tema.valor(f.resultado)}</td><td class="n">{f.resultado === null ? "" : `±${decimal(f.margen)}`}</td><td class="n">{decimal(f.sinCobertura)}%</td></tr>)}</tbody>
         </table></div></details>
       </section>

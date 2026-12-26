@@ -43,7 +43,7 @@ export const GRUPOS: Grupo[] = [
         [["vivienda_urbanismo", "Vivienda y urbanismo"], ["agua_alcantarillado", "Agua y cloacas"], ["otros_servicios_urbanos", "Otros servicios urbanos"]]),
       f("asistencia_social", "Asistencia social", "Asistencia social", 5, "Programas sociales, alimentarios y de niñez."),
       f("servicios_economicos", "Rutas y economía", "Rutas, energía y economía", 6, "Rutas, transporte, energía, producción y turismo."),
-      f("administracion", "Administración", "Gobierno y Justicia", 7, "Gobierno, Legislatura y Justicia. Puede incluir plata que se pasa a los municipios, así que no mide burocracia."),
+      f("administracion", "Gobierno", "Gobierno y Justicia", 7, "Gobierno, Legislatura y Justicia. Puede incluir plata que se pasa a los municipios, así que no mide burocracia."),
       f("seguridad", "Seguridad", "Seguridad", 8, "Policía provincial, servicio penitenciario y afines."),
       f("otros_gastos", "Otros", "Deuda y otros", 0, "Intereses de la deuda, trabajo, y ciencia y técnica.",
         [["deuda_publica", "Intereses de la deuda"], ["trabajo", "Trabajo"], ["ciencia_tecnica", "Ciencia y técnica"]]),

@@ -211,8 +211,9 @@ await prueba("se recorre con teclado", async (pag) => {
   await pag.selectOption("#provincia", "salta");
   await pag.press("#provincia", "Tab");
   await pag.keyboard.press("Enter");
-  await pag.waitForURL("**/provincia/salta/");
+  await pag.waitForURL(/provincia\/salta\/\?r=/);
   await listo(pag);
+  await pag.waitForSelector(".lista .abierto");
   await pag.focus('.lista [data-rubro="salud"]');
   await pag.keyboard.press("Enter");
   assert.ok((await pag.textContent("#frente")).startsWith("Salud"));
@@ -249,8 +250,8 @@ await prueba("cada provincia muestra sus tres resultados", async (pag) => {
       const t = await pag.textContent(`[data-tema="${f[0]}"]`);
       if (!f[3]) { assert.ok(t.includes("Sin dato representativo"), `${j} ${f[0]}`); continue; }
       assert.ok(t.includes(pesos(f[2])) && t.includes(Number(f[3]).toLocaleString("es-AR", { minimumFractionDigits: 1 })), `${j} ${f[0]}`);
-      assert.equal(t.includes("mejores resultados sin gastar más"), f[11] === "mas", `${j} ${f[0]}`);
-      assert.equal(t.includes("peores resultados sin gastar menos"), f[11] === "menos", `${j} ${f[0]}`);
+      assert.equal(!!(await pag.$(`[data-tema="${f[0]}"] .sentencia.buena`)), f[11] === "mas", `${j} ${f[0]}`);
+      assert.equal(!!(await pag.$(`[data-tema="${f[0]}"] .sentencia.mala`)), f[11] === "menos", `${j} ${f[0]}`);
       assert.equal((await pag.$$(`[data-tema="${f[0]}"] .tira .propia`)).length, 2);
       assert.equal((await pag.$$(`[data-tema="${f[0]}"] .tira .par`)).length, 10);
     }
@@ -275,6 +276,36 @@ await prueba("en las tasas de muertes, arriba es mejor", async (pag) => {
   await pag.locator('.provincia[data-j="corrientes"]').dispatchEvent("click");
   assert.equal(await pag.inputValue("#provincia"), "corrientes");
 });
+await prueba("los veredictos no se contradicen con sus cifras", async (pag) => {
+  for (const f of cruces.filter((c) => c[3])) {
+    await pag.goto(`${raiz}/provincia/${f[1]}/`);
+    const v = await pag.textContent(`[data-tema="${f[0]}"] .sentencia`);
+    const sube = f[0] === "educacion" ? 1 : -1;
+    if (/ mejor/.test(v)) assert.ok(sube * (f[3] - f[8]) > 0, `${f[1]} ${f[0]}: ${v}`);
+    if (/ peor/.test(v)) assert.ok(sube * (f[3] - f[8]) < 0, `${f[1]} ${f[0]}: ${v}`);
+    if (/Gasta más/.test(v)) assert.ok(f[2] / f[7] > 1.0999, `${f[1]} ${f[0]}: ${v}`);
+    if (/Gasta menos/.test(v)) assert.ok(f[2] / f[7] < 0.9001, `${f[1]} ${f[0]}: ${v}`);
+  }
+}, { javaScriptEnabled: false });
+await prueba("la portada lleva a un rubro y la verificación se abre sola", async (pag) => {
+  await pag.goto(`${raiz}/`);
+  await listo(pag);
+  await pag.selectOption("#provincia", "salta");
+  await pag.click('.cartel a:has-text("Salud")');
+  await pag.waitForSelector('.lista [data-rubro="salud"][aria-pressed="true"]');
+  assert.ok((await pag.textContent(".detalle")).includes(pesos(ind.get("funcion/salud/salta/2025").por_habitante)));
+  await pag.click('a[href="#verificar"]');
+  await pag.waitForSelector("#verificar[open] table");
+});
+await prueba("nada para tocar mide menos de 44 px en el celular", async (pag) => {
+  for (const r of ["/", "/provincia/salta/", "/comparar/?j=caba,salta", "/resultados/"]) {
+    await pag.goto(raiz + r);
+    await listo(pag);
+    await pag.waitForFunction(() => !document.querySelector(".cargando"));
+    const chicos = await pag.$$eval("main button:not(.enlace), main .boton, main select, main summary, main fieldset label", (es) => es.filter((e) => e.getClientRects().length && e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.slice(0, 30)));
+    assert.deepEqual(chicos, [], r);
+  }
+}, { viewport: { width: 360, height: 780 } });
 const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
 await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
   for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {
@@ -294,7 +325,7 @@ await prueba("las celdas para verificar son las de la planilla", async (pag) => 
   const montos = new Map(readFileSync("../datos/procesados/montos.csv", "utf8").trimEnd().split("\n").map((l) => l.split(",")).map((m) => [`${m[0]}/${m[1]}/${m[6]}/${m[8]}`, m]));
   for (const j of jids) {
     await pag.goto(`${raiz}/provincia/${j}/`);
-    const vistas = await pag.$$eval("#verificar [data-celda]", (trs) => trs.map((x) => [x.dataset.celda, x.cells[1].textContent, x.cells[3].textContent]));
+    const vistas = await pag.$$eval("#verificar [data-celda]", (trs) => trs.map((x) => [x.dataset.celda, x.cells[2].textContent, x.dataset.hoja]));
     assert.ok(vistas.length > 35, j);
     for (const [c, monto, hoja] of vistas) {
       const m = montos.get(`${j}/${j === "la-pampa" ? 2024 : 2025}/${c}`);

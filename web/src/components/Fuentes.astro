@@ -14,10 +14,10 @@ const fecha = (f: string) => f.slice(0, 10).split("-").reverse().join("/");
       <li><a href={f.url}>{f.nombre}</a><span>{f.organismo}. Se usa para: {f.para[0].toLowerCase() + f.para.slice(1)}.</span>{c && <span><a href={`${REPO}/blob/main/datos/crudos/${c.archivo}`}>Copia guardada</a> el {fecha(c.descargado)}</span>}</li>
     ); })}
   </ul>
-  {documentos.length > 0 && <>
-    <h3>Documentos que respaldan las aclaraciones</h3>
-    <ul>{documentos.map((id) => <li><a href={FUENTES[id].url}>{FUENTES[id].nombre}</a><span>{FUENTES[id].organismo}. {FUENTES[id].para}.</span></li>)}</ul>
-  </>}
   <slot />
+  {documentos.length > 0 && <details>
+    <summary>Documentos que respaldan las aclaraciones ({documentos.length})</summary>
+    <ul>{documentos.map((id) => <li><a href={FUENTES[id].url}>{FUENTES[id].nombre}</a><span>{FUENTES[id].organismo}. {FUENTES[id].para}.</span></li>)}</ul>
+  </details>}
   <p class="chico"><a href={ruta("/metodologia/")}>Cómo se calcula cada número</a> · <a href={`${REPO}/issues/new`}>Avisar de un error</a></p>
 </section>

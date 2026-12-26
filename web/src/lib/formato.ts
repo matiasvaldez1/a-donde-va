@@ -23,3 +23,7 @@ export function escala(max: number) {
   if (max >= 1e3) return { div: 1e3, unidad: "miles de millones de pesos de 2025" };
   return { div: 1, unidad: "millones de pesos de 2025" };
 }
+
+/** «12% más que», «2,1 veces lo de»: compara dos montos del mismo año. */
+export const contraste = (a: number, b: number) =>
+  Math.abs(a / b - 1) < 0.01 ? "casi lo mismo que" : a < b ? `${decimal(100 * (1 - a / b))}% menos que` : a / b < 2 ? `${decimal(100 * (a / b - 1))}% más que` : `${decimal(a / b)} veces lo de`;

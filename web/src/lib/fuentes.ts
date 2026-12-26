@@ -8,8 +8,8 @@ const SALUD = "https://datos.salud.gob.ar/dataset/";
 
 /** Archivos con los que se calcula el sitio. De cada uno hay una copia guardada. */
 export const ARCHIVOS = {
-  serie_funcion: { corto: "Economía, gasto por finalidad", nombre: "Gasto por finalidad y función de las provincias", organismo: "Ministerio de Economía de la Nación, DNAP", url: GOB + "serie_ff-apnf_2.xlsx", para: "A qué va la plata" },
-  serie_economica: { corto: "Economía, ahorro e inversión", nombre: "Esquema de ahorro, inversión y financiamiento de las provincias", organismo: "Ministerio de Economía de la Nación, DNAP", url: GOB + "serie_aif-apnf-2025.xlsx", para: "Cómo se usa y de dónde sale" },
+  serie_funcion: { corto: "Ministerio de Economía, en qué gastan", nombre: "Gasto por finalidad y función de las provincias", organismo: "Ministerio de Economía de la Nación, DNAP", url: GOB + "serie_ff-apnf_2.xlsx", para: "A qué va la plata" },
+  serie_economica: { corto: "Ministerio de Economía, cómo usan la plata y de dónde sale", nombre: "Esquema de ahorro, inversión y financiamiento de las provincias", organismo: "Ministerio de Economía de la Nación, DNAP", url: GOB + "serie_aif-apnf-2025.xlsx", para: "Cómo se usa y de dónde sale" },
   poblacion: { corto: "INDEC, población", nombre: "Proyecciones de población por jurisdicción, 2022 a 2040", organismo: "INDEC", url: INDEC + "publicaciones/proyecciones_jurisdicciones_2022_2040.pdf", para: "Los valores por habitante" },
   ipc: { corto: "INDEC, inflación", nombre: "Índice de precios al consumidor nacional", organismo: "INDEC, en datos.gob.ar", url: "https://apis.datos.gob.ar/series/api/series/?ids=148.3_INIVELNAL_DICI_M_26&limit=1000&format=csv", para: "Los pesos de 2025" },
   aprender_lengua: { corto: "Aprender 2025, Lengua", nombre: "Aprender 2025, 6.º grado: base de Lengua", organismo: "Secretaría de Educación de la Nación", url: APRENDER + "IQAO72ZpmrWPS5B5jXAnaP1JAdeRnrjddVPO7fXpEIT8AsQ?e=Rl14Gl", para: "Los aprendizajes" },

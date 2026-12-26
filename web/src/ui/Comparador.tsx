@@ -135,7 +135,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
 
       <section class="panel" aria-labelledby="evolucion">
         <h2 id="evolucion">{activo.nombre}: cómo cambió desde {p.anios[0]}</h2>
-        <p class="suave">Ajustado por inflación, con {p.anios[0]} igual a 100. Un 80 es un 20% menos que ese año. Los puntos vacíos son años con estimaciones.</p>
+        <p class="suave">Es el total de cada provincia, no por habitante, ajustado por inflación. {p.anios[0]} vale 100. Un 80 es un 20% menos que ese año. Los puntos vacíos son años con estimaciones.</p>
         {sinBase.length > 0 && <p class="aviso" id="sinbase"><Atencion /><span>Sin línea: {sinBase.map((j) => j.corto).join(", ")}. Informó $0 en {p.anios[0]}, así que no hay punto de partida.</span></p>}
         {bruscos.length > 0 && <p class="aviso" id="saltos"><Atencion /><span><strong>Cambio brusco: {bruscos.join("; ")}.</strong> Puede ser real o que el gasto se haya anotado en otro rubro. La fuente no lo aclara.</span></p>}
         {conBase.length > 0 && <Lineas anios={p.anios} titulo={`${activo.nombre}, ${p.anios[0]} igual a 100`} anio={anio} alAnio={setAnio} formato={decimal} eje={decimal}

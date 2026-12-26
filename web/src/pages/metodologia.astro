@@ -51,7 +51,7 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
       <li><strong>Por qué no un ranking:</strong> los resultados dependen mucho de la situación social. Entre provincias, la mortalidad infantil acompaña más a la falta de cobertura médica (correlación de {conCobertura}) que al gasto en salud ({conGasto}). Es un cálculo propio con las 24 jurisdicciones. Ordenarlas a todas premiaría a las más ricas.</li>
       <li><strong>Con quién se compara:</strong> con las cinco provincias de proporción más parecida de personas sin obra social ni prepaga, según el Censo 2022. Tomamos el valor del medio de esas cinco.</li>
       <li><strong>Cuándo decimos que hay diferencia:</strong> en gasto, si supera el 10%. En homicidios y mortalidad infantil, si supera el margen de error estadístico del 95%. En Aprender, si supera 3 puntos, un límite que fijamos nosotros.</li>
-      <li><strong>Cuándo decimos que obtiene más sin gastar más:</strong> solo si los resultados son claramente mejores con un gasto igual o menor, y eso se mantiene al comparar con cuatro y con seis provincias.</li>
+      <li><strong>Cuándo decimos que le va mejor gastando igual o menos:</strong> solo si la diferencia de resultados supera ese margen y se mantiene al comparar con cuatro y con seis provincias. Para decir que le va peor gastando igual o más usamos la misma regla, al revés.</li>
       <li><strong>Qué dejamos afuera:</strong> los robos, porque <a href={DOCUMENTOS.victimizacion.url}>muchos delitos no se denuncian</a>, y Aprender 2024 de secundaria, porque la base pública no reproduce la cifra oficial de Matemática.</li>
     </ul>
   </section>

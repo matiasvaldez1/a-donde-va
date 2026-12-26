@@ -1,4 +1,4 @@
-import { cada100, pesos } from "../lib/formato";
+import { cada100, millones, pesos } from "../lib/formato";
 import type { Rubro } from "../lib/rubros";
 import { TEXTO_ESTADO, type Paquete } from "../lib/tipos";
 
@@ -23,7 +23,7 @@ export default function Lista({ p, jid, i, rubros, activo, resaltado, alResaltar
             {abierto && (
               <div class="detalle">
                 <p>{r.ayuda}</p>
-                {s.habitante[i] !== null && <p><strong>{pesos(s.habitante[i]!)}</strong> por habitante en {p.anios[i]}.</p>}
+                {v !== null && <p>{s.habitante[i] !== null && <><strong>{pesos(s.habitante[i]!)}</strong> por habitante y </>}<strong>{millones(s.total[i]!)}</strong> en total, en {p.anios[i]}.</p>}
                 {r.partes && v !== null && <ul>{r.partes.map((q) => <li key={q.id}><span>{q.nombre}</span><b class="valor">{cada100(p.series[q.id][jid].cada100[i]!)}</b></li>)}</ul>}
               </div>
             )}

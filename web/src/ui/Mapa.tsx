@@ -7,7 +7,7 @@ interface Props { js: Jurisdiccion[]; valores: (number | null)[]; elegida: strin
 const provincias = mapa.provincias as Record<string, { d: string; x: number; y: number }>;
 const CABA = { x: 392, y: 372, r: 19 };
 // Siglas corridas del centro geométrico donde la forma lo pide
-const LUGAR: Record<string, [number, number]> = { salta: [186, 96], misiones: [446, 163], jujuy: [140, 40], neuquen: [48, 512] };
+const LUGAR: Record<string, [number, number]> = { salta: [186, 96], misiones: [446, 163], jujuy: [140, 40], neuquen: [57, 504] };
 // En estas la sigla no entra: va al lado, con borde del color del fondo
 const AFUERA: Record<string, [number, number]> = { "tierra-del-fuego": [212, 972], tucuman: [150, 157] };
 

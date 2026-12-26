@@ -73,6 +73,12 @@ export default function Dispersion({ filas, js, tema, eje, elegida, alElegir }: 
         ))}
         {etiquetas.map((e) => <text key={e.f.j} x={e.x} y={e.y} text-anchor="middle" class={`rotulo ${clase(e.f.j)}`}>{de.get(e.f.j)!.sigla}</text>)}
       </svg>
+      <ul class="claves">
+        <li><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="var(--t0)" /></svg>{de.get(elegida)!.corto}</li>
+        {yo && <li><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><circle cx="10" cy="10" r="6" fill="var(--panel)" stroke="var(--tinta)" stroke-width="3" /></svg>Sus cinco parecidas</li>}
+        {yo && eje === "gasto" && <li><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M0 10h20" stroke="var(--tinta-2)" stroke-width="2" stroke-dasharray="5 3" /></svg>Valor del medio de esas cinco</li>}
+        {yo && <li><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M10 0v20" stroke="var(--t0)" stroke-width="3" opacity=".55" /></svg>Margen: una diferencia menor no cuenta</li>}
+      </ul>
       {ver && <p class="lectura" aria-hidden="true"><span><i class={`placa-html ${ver.j === elegida ? "t0" : "t2"}`}>{de.get(ver.j)!.sigla}</i>{tema.valor(ver.resultado!)} <small>{tema.corta}</small></span>
         <span>{ver.gasto.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).replace(/\s/g, "")} <small>{tema.gasto}</small></span></p>}
     </div>

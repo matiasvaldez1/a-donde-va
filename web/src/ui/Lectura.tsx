@@ -11,9 +11,10 @@ export function Lectura({ fila, tema }: { fila: Cruce; tema: Tema }) {
   return (
     <>
       <p class={`sentencia ${fila.rinde === "mas" ? "buena" : fila.rinde === "menos" ? "mala" : ""}`}>{lectura.veredicto}</p>
+      <p class="chico">{lectura.explica}</p>
       <dl>
-        <div><dt>{lectura.gasto.texto} sus parecidas</dt><dd>{lectura.gasto.propio} <small>contra {lectura.gasto.otras} {tema.gasto}</small></dd></div>
-        <div><dt>{lectura.resultado.texto} sus parecidas</dt><dd>{lectura.resultado.propio} <small>contra {lectura.resultado.otras} {tema.corta}</small></dd></div>
+        <div><dt>{lectura.gasto.texto} sus parecidas</dt><dd>{lectura.gasto.propio} <small>{tema.gasto}</small></dd><dd class="medio">Valor del medio de las cinco: {lectura.gasto.otras}</dd></div>
+        <div><dt>{lectura.resultado.texto} sus parecidas</dt><dd>{lectura.resultado.propio} <small>{tema.corta}</small></dd><dd class="medio">Valor del medio de las cinco: {lectura.resultado.otras}</dd></div>
       </dl>
     </>
   );

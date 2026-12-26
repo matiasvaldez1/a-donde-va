@@ -23,6 +23,7 @@ export const TEMAS: Tema[] = [
       { texto: "En CABA más de la mitad de los alumnos va a escuelas privadas.", fuente: "matricula" },
       { texto: "La prueba mira un solo grado y dos materias, y participó el 84% de los alumnos del país. No tomamos como diferencia menos de 3 puntos.", fuente: "aprender_informe" },
       { texto: "En la Patagonia hay adicionales por zona en los sueldos docentes, así que la misma plata paga menos cargos.", fuente: "zona" },
+      { texto: "Neuquén no entra en la comparación de educación, porque participó el 23,2% de sus alumnos.", fuente: "aprender_informe" },
     ],
     fuentes: ["serie_funcion", "ipc", "matricula", "aprender_lengua", "aprender_matematica", "cobertura_salud"],
   },
@@ -52,14 +53,17 @@ const GASTA = { "-1": "Gasta menos que", "0": "Gasta parecido a", "1": "Gasta m�
 const OBTIENE = { "-1": "Le va peor que a", "0": "No se distingue de", "1": "Le va mejor que a" };
 export function leerCruce(c: Cruce, t: Tema) {
   if (c.resultado === null) return null;
-  const veredicto = c.rinde === "mas" ? "Obtiene mejores resultados sin gastar más"
-    : c.rinde === "menos" ? "Obtiene peores resultados sin gastar menos"
-    : c.obtiene > 0 && c.gasta > 0 ? "Le va mejor, pero también gasta más"
-    : c.obtiene < 0 && c.gasta < 0 ? "Le va peor, pero también gasta menos"
-    : c.obtiene === 0 ? "Los resultados no se distinguen de los de sus parecidas"
-    : "La diferencia cambia según con cuántas se la compare";
+  const gasta = { "-1": "Gasta menos", "0": "Gasta parecido", "1": "Gasta más" }[`${c.gasta}` as "0"];
+  const fragil = c.obtiene !== 0 && c.obtiene !== c.gasta && c.rinde === "no concluye";
+  const veredicto = fragil ? `Le va algo ${c.obtiene > 0 ? "mejor" : "peor"}, pero no es seguro`
+    : `${gasta} y le va ${c.obtiene > 0 ? "mejor" : c.obtiene < 0 ? "peor" : "parecido"}`;
+  const explica = fragil ? "Si en vez de cinco provincias parecidas miramos cuatro o seis, la conclusión cambia."
+    : c.obtiene === 0 ? "La diferencia de resultados es tan chica que no la contamos."
+    : c.rinde !== "no concluye" ? "Es una pista para preguntar. No prueba que administre mejor ni peor."
+    : c.gasta > 0 ? "No se puede saber si le va mejor por la plata de más."
+    : "No se puede saber si le iría mejor con más plata.";
   return {
-    veredicto,
+    veredicto, explica,
     gasto: { texto: GASTA[`${c.gasta}` as keyof typeof GASTA], propio: pesos(c.gasto), otras: pesos(c.gastoParecidas) },
     resultado: { texto: OBTIENE[`${c.obtiene}` as keyof typeof OBTIENE], propio: t.valor(c.resultado), otras: t.valor(c.resultadoParecidas) },
   };

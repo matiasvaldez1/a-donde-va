@@ -23,13 +23,14 @@ export default function Inicio({ p, base }: { p: Paquete; base: string }) {
     <div class="inicio">
       <div class="inicio-texto">
         <h1>¿A dónde va la plata de tu provincia?</h1>
-        <p class="bajada">Tocá el mapa o elegí de la lista. El cartel te dice a qué destinos fue cada $100 que gastó.</p>
-        <Elegir js={js} valor={j} alCambiar={setJ} etiqueta="Tu provincia" id="provincia" />
+        <p class="bajada">Elegí tu provincia y mirá en qué usó su gobierno cada $100 que gastó. Es un proyecto independiente, hecho con datos oficiales.</p>
+        <Elegir js={js} valor={j} alCambiar={setJ} etiqueta="Elegí tu provincia" id="provincia" />
         <div class="cartel" aria-live="polite">
           <div class="cartel-cab"><h2>{yo.nombre}</h2><span>{p.anios[i]}</span></div>
+          <p>De cada $100 que gastó, fueron a:</p>
           <ul>
             {filas.map(({ x, v }) => (
-              <li key={x.id}><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg><span>{x.nombre}</span><b>{redondeado(v)}</b></li>
+              <li key={x.id}><a href={`${base}/provincia/${j}/?r=${x.id}#cien`}><svg viewBox="0 0 20 20" width="20" aria-hidden="true"><path d="M5 15 15 5M7 5h8v8" /></svg><span>{x.nombre}</span><b>{redondeado(v)}</b></a></li>
             ))}
           </ul>
           <p class="cartel-pie"><b>{pesos(p.series.total[j].habitante[i]!)}</b> por habitante en el año</p>
