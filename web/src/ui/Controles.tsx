@@ -13,6 +13,18 @@ export function Pestanas({ valor, alCambiar }: { valor: string; alCambiar: (g: s
   );
 }
 
+/** En el celular, dos gráficos comparten lugar. En pantallas grandes se ven los dos y esto no aparece. */
+export function Vistas({ frente, valor, alCambiar }: { frente: string; valor: string; alCambiar: (v: string) => void }) {
+  return (
+    <fieldset class="pestanas solo-celular">
+      <legend class="oculto">Qué gráfico ver</legend>
+      {[["frente", frente], ["evolucion", "Año por año"]].map(([v, t]) => (
+        <label key={v}><input type="radio" name="vista" value={v} checked={v === valor} onChange={() => alCambiar(v)} /><span>{t}</span></label>
+      ))}
+    </fieldset>
+  );
+}
+
 export function Anio({ anios, valor, alCambiar }: { anios: number[]; valor: number; alCambiar: (a: number) => void }) {
   const [anda, setAnda] = useState(false);
   const ultimo = anios.at(-1)!;

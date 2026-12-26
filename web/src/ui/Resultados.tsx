@@ -66,8 +66,11 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
         <h2>¿Y las demás?</h2>
         <p>La comparación no alcanza para decir nada. Algunas gastan más y les va mejor, o al revés. En otras, la diferencia es muy chica o cambia según con cuántas provincias se las compare.</p>
         <p class="aviso"><Atencion /><span><strong>Esto es una pista, no una sentencia.</strong> Muestra dónde conviene preguntar. No prueba que el gasto cause el resultado ni que un gobierno administre mejor.</span></p>
-        <h3>Qué puede torcer la comparación en {tema.nombre.toLowerCase()}</h3>
-        <Dichos lista={tema.cuidado} />
+        <details class="plegable">
+          <summary>Qué puede torcer la comparación en {tema.nombre.toLowerCase()}</summary>
+          <h3 class="solo-compu">Qué puede torcer la comparación en {tema.nombre.toLowerCase()}</h3>
+          <Dichos lista={tema.cuidado} />
+        </details>
         <details><summary>Ver la tabla completa</summary><div class="desborde" tabIndex={0} role="region" aria-label={`Gasto y resultados en ${tema.nombre.toLowerCase()}`}><table>
           <thead><tr><th>Provincia</th><th class="n">Gasto {tema.gasto}</th><th class="n">Resultado</th><th class="n">{tid === "educacion" ? "Margen que fijamos" : "Margen de error"}</th><th class="n">Sin cobertura médica</th></tr></thead>
           <tbody>{orden.map((f) => <tr key={f.j}><th>{de(f.j).corto}</th><td class="n">{pesos(f.gasto)}</td><td class="n">{f.resultado === null ? "Sin dato" : tema.valor(f.resultado)}</td><td class="n">{f.resultado === null ? "" : `±${decimal(f.margen)}`}</td><td class="n">{decimal(f.sinCobertura)}%</td></tr>)}</tbody>

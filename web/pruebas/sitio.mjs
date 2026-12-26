@@ -325,6 +325,26 @@ await prueba("la ficha es corta en el celular y completa en la compu", async (pa
   await pag.setViewportSize({ width: 1200, height: 900 });
   for (const s of ["#frente", "#evolucion", '[data-tema="seguridad"] .tira', ".fuentes .plegable li"]) assert.ok(await pag.isVisible(s), s);
 }, { viewport: { width: 360, height: 780 } });
+await prueba("las demás páginas son cortas en el celular y completas en la compu", async (pag) => {
+  const DETALLE = { "/": ".fuentes .plegable li", "/comparar/?j=caba,salta": "#evolucion", "/resultados/": ".cuidado li", "/metodologia/": ".cita" };
+  for (const [r, s] of Object.entries(DETALLE)) {
+    await pag.setViewportSize({ width: 360, height: 780 });
+    await pag.goto(raiz + r);
+    await listo(pag);
+    await pag.waitForFunction(() => !document.querySelector(".cargando"));
+    const alto = await pag.evaluate(() => document.documentElement.scrollHeight / innerHeight);
+    assert.ok(alto < 7, `${r}: ${alto.toFixed(1)} pantallas`);
+    assert.equal(await pag.isVisible(s), false, r);
+    await pag.setViewportSize({ width: 1200, height: 900 });
+    for (const x of [s, ".fuentes .plegable li"]) assert.ok(await pag.isVisible(x), `${r} ${x}`);
+  }
+  await pag.setViewportSize({ width: 360, height: 780 });
+  for (const r of ["/metodologia/", "/"]) {
+    await pag.goto(raiz + r);
+    await pag.click(".pie a[href$='#fuentes']");
+    await pag.waitForSelector(".fuentes .plegable[open] li", { timeout: 5000 });
+  }
+});
 const externos = (pag, sel) => pag.$$eval(sel, (as) => as.map((x) => x.href).filter((h) => !h.startsWith(location.origin)));
 await prueba("cada gráfico y cada página enlazan a su fuente", async (pag) => {
   for (const r of ["/", "/comparar/?j=caba,salta", "/resultados/", "/metodologia/", "/provincia/salta/", "/provincia/neuquen/"]) {

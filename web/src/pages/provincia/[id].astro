@@ -22,5 +22,5 @@ const pob = Object.fromEntries(anios.filter((a) => poblacion.has(`${j.id}/${a}`)
   <Ficha client:load propio={paquete({ jids: [j.id] })} jid={j.id} base={ruta("")} inicio={i} poblacion={pob} />
   <Consigue yo={j} js={jurisdicciones} cruces={cruces} condiciones={condiciones} base={ruta("")} />
   <Limites caba={j.id === "caba"} />
-  <Fuentes ids={ids} documentos={documentos} plegar><Verificar jid={j.id} anio={anios[i]} /></Fuentes>
+  <Fuentes ids={ids} documentos={documentos}><Verificar jid={j.id} anio={anios[i]} /></Fuentes>
 </Pagina>

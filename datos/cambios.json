@@ -5,5 +5,6 @@
   { "fecha": "2026-12-26", "texto": "La página de cada provincia muestra qué consigue con lo que gasta y cómo se vive." },
   { "fecha": "2026-12-26", "texto": "Cada gráfico y cada página enlazan a sus fuentes, y cada monto se puede verificar en la planilla oficial. Corregido: el informe de Aprender sí trae los datos de Neuquén, con la aclaración de que no son representativos." },
   { "fecha": "2026-12-26", "texto": "Mejoras de lectura: conclusiones más claras, referencias en el gráfico de resultados y verificación más fácil en el celular. Las comparaciones entre dos provincias ahora dicen siempre el porcentaje." },
-  { "fecha": "2026-12-26", "texto": "La página de cada provincia es más corta en el celular: el detalle de cada comparación y la lista de archivos se abren al tocarlos." }
+  { "fecha": "2026-12-26", "texto": "La página de cada provincia es más corta en el celular: el detalle de cada comparación y la lista de archivos se abren al tocarlos." },
+  { "fecha": "2026-12-26", "texto": "También se acortaron en el celular la portada, el comparador, los resultados y esta página." }
 ]

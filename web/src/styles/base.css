@@ -340,8 +340,9 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
 #verificar caption { text-align: left; font-weight: 750; padding-block: 0.4rem; }
 .llamado { padding: 1.6rem 1.75rem; }
 
-/* La ficha en el celular: el detalle queda plegado. En pantallas grandes se ve siempre. */
+/* En el celular el detalle queda plegado. En pantallas grandes se ve siempre. */
 .plegable > * + * { margin-top: 0.9rem; }
+.vistas > * + * { margin-top: 1.25rem; }
 .solo-celular { display: none; }
 @media (min-width: 40.01rem) {
   @supports selector(::details-content) {
@@ -353,5 +354,14 @@ dd.medio { font-weight: 400; font-size: 0.9rem; }
 @media (max-width: 40rem) and (scripting: enabled) {
   .solo-celular { display: flex; }
   .ver-frente > :last-child, .ver-evolucion > :first-child { display: none; }
+  .ver-evolucion > * { margin-top: 0; }
+}
+@media (max-width: 40rem) {
+  .solo-compu { display: none; }
   .torta-y-lista .torta { max-width: 15rem; }
+  .cruces { gap: 0.6rem; }
+  .cruces a { grid-template-columns: 8rem minmax(0, 1fr); align-content: center; gap: 0.1rem 0.9rem; padding: 0.75rem 0.9rem; }
+  .cruces .par { grid-row: span 2; gap: 0.4rem; margin: 0; }
+  .cruces strong { font-size: 1.05rem; align-self: end; }
+  .todas { columns: 2; column-gap: 1rem; }
 }

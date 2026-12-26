@@ -3,7 +3,7 @@ import { cada100, decimal, pesos } from "../lib/formato";
 import { leerComparacion } from "../lib/lectura";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
-import { Anio, Atencion, Citas, Elegir, Pestanas } from "./Controles";
+import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
 import { usePaquete } from "./ganchos";
 import { Fuente, Segun } from "./Fuente";
 import Lineas from "./Lineas";
@@ -39,6 +39,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
   const [rid, setRid] = useState(inicial.rid);
   const [pedida, setMedida] = useState(inicial.medida);
   const [resaltado, setResaltado] = useState<string | null>(null);
+  const [vista, setVista] = useState("frente");
   const [copiado, setCopiado] = useState("");
   useEffect(() => {
     history.replaceState(null, "", `?j=${jids.join(",")}&a=${anio}&g=${gid}&m=${pedida}${rid ? `&r=${rid}` : ""}`);
@@ -120,29 +121,32 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
         <Fuente ids={hayPob ? [planilla, "poblacion"] : [planilla]} propio />
       </section>
 
-      <section class="panel" aria-labelledby="distancia">
-        <div class="barra-control">
-          <h2 id="distancia">Qué tan lejos están</h2>
-          <fieldset class="pestanas"><legend class="oculto">Medida</legend>
-            <label><input type="radio" name="medida" value="habitante" checked={medida === "habitante"} disabled={!hayPob} onChange={() => setMedida("habitante")} /><span>Por habitante</span></label>
-            <label><input type="radio" name="medida" value="cada100" checked={medida === "cada100"} onChange={() => setMedida("cada100")} /><span>De cada $100</span></label>
-          </fieldset>
-        </div>
-        <p class="suave">{hayPob ? "Cuanto más separadas las placas, más grande la diferencia. Tocá una fila para verla en todos los gráficos." : "Antes de 2022 no mostramos pesos por habitante, porque las proyecciones de población anteriores no empalman con el último censo."}</p>
-        <Puntos p={p} js={js} rubros={grupo.rubros} i={i} medida={medida} formato={formato} activo={rid} alElegir={elegir} />
-        <Fuente ids={medida === "habitante" && hayPob ? [planilla, "poblacion"] : [planilla]} propio />
-      </section>
+      <Vistas frente="Qué tan lejos están" valor={vista} alCambiar={setVista} />
+      <div class={`vistas ver-${vista}`}>
+        <section class="panel" aria-labelledby="distancia">
+          <div class="barra-control">
+            <h2 id="distancia">Qué tan lejos están</h2>
+            <fieldset class="pestanas"><legend class="oculto">Medida</legend>
+              <label><input type="radio" name="medida" value="habitante" checked={medida === "habitante"} disabled={!hayPob} onChange={() => setMedida("habitante")} /><span>Por habitante</span></label>
+              <label><input type="radio" name="medida" value="cada100" checked={medida === "cada100"} onChange={() => setMedida("cada100")} /><span>De cada $100</span></label>
+            </fieldset>
+          </div>
+          <p class="suave">{hayPob ? "Cuanto más separadas las placas, más grande la diferencia. Tocá una fila para verla en todos los gráficos." : "Antes de 2022 no mostramos pesos por habitante, porque las proyecciones de población anteriores no empalman con el último censo."}</p>
+          <Puntos p={p} js={js} rubros={grupo.rubros} i={i} medida={medida} formato={formato} activo={rid} alElegir={elegir} />
+          <Fuente ids={medida === "habitante" && hayPob ? [planilla, "poblacion"] : [planilla]} propio />
+        </section>
 
-      <section class="panel" aria-labelledby="evolucion">
-        <h2 id="evolucion">{activo.nombre}: cómo cambió desde {p.anios[0]}</h2>
-        <p class="suave">Es el total de cada provincia, no por habitante, ajustado por inflación. {p.anios[0]} vale 100. Un 80 es un 20% menos que ese año. Los puntos vacíos son años con estimaciones.</p>
-        {sinBase.length > 0 && <p class="aviso" id="sinbase"><Atencion /><span>Sin línea: {sinBase.map((j) => j.corto).join(", ")}. Informó $0 en {p.anios[0]}, así que no hay punto de partida.</span></p>}
-        {bruscos.length > 0 && <p class="aviso" id="saltos"><Atencion /><span><strong>Cambio brusco: {bruscos.join("; ")}.</strong> Puede ser real o que el gasto se haya anotado en otro rubro. La fuente no lo aclara.</span></p>}
-        {conBase.length > 0 && <Lineas anios={p.anios} titulo={`${activo.nombre}, ${p.anios[0]} igual a 100`} anio={anio} alAnio={setAnio} formato={decimal} eje={decimal}
-          lineas={conBase.map((j) => { const s = p.series[activo.id][j.id]; return { sigla: j.sigla, nombre: j.corto, trazo: j.trazo, estados: s.estado, valores: s.real.map((v) => (v === null ? null : (100 * v) / s.real[0]!)) }; })} />}
-        <p class="chico suave">Las diferencias menores a 6% entran en el margen de error del ajuste por inflación.</p>
-        <Fuente ids={[planilla, "ipc"]} propio />
-      </section>
+        <section class="panel" aria-labelledby="evolucion">
+          <h2 id="evolucion">{activo.nombre}: cómo cambió desde {p.anios[0]}</h2>
+          <p class="suave">Es el total de cada provincia, no por habitante, ajustado por inflación. {p.anios[0]} vale 100. Un 80 es un 20% menos que ese año. Los puntos vacíos son años con estimaciones.</p>
+          {sinBase.length > 0 && <p class="aviso" id="sinbase"><Atencion /><span>Sin línea: {sinBase.map((j) => j.corto).join(", ")}. Informó $0 en {p.anios[0]}, así que no hay punto de partida.</span></p>}
+          {bruscos.length > 0 && <p class="aviso" id="saltos"><Atencion /><span><strong>Cambio brusco: {bruscos.join("; ")}.</strong> Puede ser real o que el gasto se haya anotado en otro rubro. La fuente no lo aclara.</span></p>}
+          {conBase.length > 0 && <Lineas anios={p.anios} titulo={`${activo.nombre}, ${p.anios[0]} igual a 100`} anio={anio} alAnio={setAnio} formato={decimal} eje={decimal}
+            lineas={conBase.map((j) => { const s = p.series[activo.id][j.id]; return { sigla: j.sigla, nombre: j.corto, trazo: j.trazo, estados: s.estado, valores: s.real.map((v) => (v === null ? null : (100 * v) / s.real[0]!)) }; })} />}
+          <p class="chico suave">Las diferencias menores a 6% entran en el margen de error del ajuste por inflación.</p>
+          <Fuente ids={[planilla, "ipc"]} propio />
+        </section>
+      </div>
 
       <p class="acciones"><button type="button" class="boton principal" id="copiar" onClick={compartir}>Compartir esta comparación</button><span role="status" id="copiado">{copiado}</span></p>
     </>

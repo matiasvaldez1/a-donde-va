@@ -2,7 +2,7 @@ import { useEffect, useState } from "preact/hooks";
 import { cada100, contraste, decimal, escala, millones, numero, pesos } from "../lib/formato";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
-import { Anio, Atencion, Citas, Elegir, Pestanas } from "./Controles";
+import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
 import Franja from "./Franja";
 import { Fuente, Segun } from "./Fuente";
 import { usePaquete } from "./ganchos";
@@ -89,12 +89,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
         <p class="chico"><a href="#verificar">Verificar cada monto en la planilla oficial</a></p>
       </section>
 
-      <fieldset class="pestanas solo-celular">
-        <legend class="oculto">Qué gráfico ver</legend>
-        {[["frente", "Frente a las demás"], ["evolucion", "Año por año"]].map(([v, t]) => (
-          <label key={v}><input type="radio" name="vista" value={v} checked={v === vista} onChange={() => setVista(v)} /><span>{t}</span></label>
-        ))}
-      </fieldset>
+      <Vistas frente="Frente a las demás" valor={vista} alCambiar={setVista} />
       <div class={`dos ver-${vista}`}>
         <section class="panel" aria-labelledby="frente">
           <h2 id="frente">{activo.nombre}: frente a las demás</h2>

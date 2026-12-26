@@ -76,12 +76,13 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
   <section>
     <h2>Lo que advierte la fuente</h2>
     <p>Citas textuales de las planillas oficiales.</p>
+    <details class="plegable"><summary>Ver las {agrupados.length} citas</summary>
     <div class="desborde" tabindex="0" role="region" aria-label="Advertencias de la fuente">
       <table>
         <thead><tr><th>Año</th><th>Jurisdicciones</th><th>Qué implica</th><th>Cita</th></tr></thead>
         <tbody>{agrupados.map((a) => <tr><td style="white-space:nowrap">{rango(a.anios)}</td><td>{[...a.js].join(", ")}</td><td>{EFECTO[a.efecto]}</td><td class="cita">«{a.cita}» <a href={a.url}>Ver planilla</a></td></tr>)}</tbody>
       </table>
-    </div>
+    </div></details>
   </section>
   <section>
     <h2>Descargar los datos</h2>
@@ -92,7 +93,8 @@ const rango = (s: Set<number>) => { const v = [...s].sort(); return v.length > 1
     <h2>¿Encontraste un error?</h2>
     <p><a href={`${REPO}/issues/new`}>Avisanos en GitHub</a> con la provincia, el año y el rubro. Las correcciones quedan registradas acá.</p>
     <h3>Registro de cambios</h3>
-    <ul>{cambios.map((c) => <li><time datetime={c.fecha}>{c.fecha.split("-").reverse().join("/")}</time>: {c.texto}</li>)}</ul>
+    <details class="plegable"><summary>Ver los {cambios.length} cambios</summary>
+    <ul>{cambios.map((c) => <li><time datetime={c.fecha}>{c.fecha.split("-").reverse().join("/")}</time>: {c.texto}</li>)}</ul></details>
   </section>
 </Pagina>
 <style>.cita { min-width: 20rem; }</style>
