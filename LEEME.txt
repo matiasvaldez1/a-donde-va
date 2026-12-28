@@ -1,19 +1,23 @@
-¿A dónde va? en una PC con Windows
+¿A dónde va? en otra computadora, Windows o Mac
 
 Esta rama (vista-previa) tiene cambios que todavía no están en el sitio publicado.
 
 1. Instalá Node.js 24 o más nuevo, una sola vez: https://nodejs.org/es/download
 2. Bajá la rama: https://github.com/matiasvaldez1/a-donde-va/archive/refs/heads/vista-previa.zip
-   Descomprimí el archivo entero (clic derecho, "Extraer todo").
+   Descomprimí el archivo entero.
    Con git: git clone -b vista-previa https://github.com/matiasvaldez1/a-donde-va.git
-3. Abrí la carpeta y hacé doble clic en Iniciar.cmd.
+3. Abrí la carpeta y hacé doble clic:
+   Windows: Iniciar.cmd
+   Mac:     Iniciar.command
 
 La primera vez necesita internet y puede tardar unos minutos.
 Después el sitio se abre solo en http://localhost:4321/a-donde-va/
-Para cerrarlo, cerrá la ventana negra.
+Para cerrarlo, cerrá la ventana de texto que quedó abierta.
 
-Si Windows avisa que protegió la PC, es porque el archivo se bajó de internet:
-"Más información" y "Ejecutar de todas formas".
+Si el sistema no lo deja abrir, es porque el archivo se bajó de internet:
+   Windows: "Más información" y "Ejecutar de todas formas".
+   Mac:     Ajustes del Sistema, Privacidad y seguridad, "Abrir igualmente".
+            Con git ese aviso no debería aparecer.
 
-Si falta algo, la ventana lo dice y espera una tecla antes de cerrarse.
+Si falta algo, la ventana lo dice y espera una tecla.
 Los datos ya vienen incluidos. Python solo hace falta para volver a calcularlos.
