@@ -36,7 +36,7 @@ function TarjetaTema({ tema, filas, yo, js, base }: { tema: Tema; filas: Cruce[]
           <p class="chico suave">Punto verde: {yo.corto}. Con borde: sus parecidas.</p>
           <Tira filas={filas} fila={fila} valor={(c) => c.gasto} extremos={["Gasta menos", "Gasta más"]} />
           <Tira filas={filas.filter((f) => f.resultado !== null)} fila={fila} valor={(c) => c.resultado!} invertir={!tema.masEsMejor} extremos={["Peor resultado", "Mejor resultado"]} />
-          <Parecidas fila={fila} js={js} />
+          <Parecidas fila={fila} filas={filas} tema={tema} js={js} />
         </>}
         <details class="chico"><summary>Qué puede torcer esta comparación</summary><Dichos lista={tema.cuidado} /></details>
         <p><a href={`${base}/resultados/?t=${tema.id}&j=${yo.id}`}>Ver {tema.nombre.toLowerCase()} en todas las provincias</a></p>

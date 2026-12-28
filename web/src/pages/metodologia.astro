@@ -132,7 +132,7 @@ if (!(total.caba > conMuni && comparacion[3][1] > comparacion[3][2] && comparaci
       <p>Decimos que a Jujuy le va mejor que a sus parecidas gastando menos por alumno. Estos son los datos:</p>
       <div class="desborde" tabindex="0" role="region" aria-label="Jujuy y sus parecidas en educación"><table>
         <thead><tr><th>Provincia</th><th class="n">Gasto por alumno estatal</th><th class="n">Con buen nivel</th></tr></thead>
-        <tbody>{ejemplo.map((c) => <tr class={c === jujuy ? "propia" : undefined}><th>{nombre.get(c.j)}</th><td class="n">{pesos(c.gasto)}</td><td class="n">{decimal(c.resultado!)}%</td></tr>)}</tbody>
+        <tbody>{ejemplo.map((c) => <tr class={c === jujuy ? "esta" : undefined}><th>{nombre.get(c.j)}</th><td class="n">{pesos(c.gasto)}</td><td class="n">{decimal(c.resultado!)}%</td></tr>)}</tbody>
       </table></div>
       <p><strong>Lo firme:</strong> tiene mejor resultado que las cinco.</p>
       <p><strong>Lo discutible:</strong> cuánto menos gasta. Es {menos(jujuy.gastoParecidas)}% menos que el valor del medio de las cinco, pero {menos(promedio)}% menos que su promedio, y {nombre.get(cercana.j)} gasta casi lo mismo.</p>
@@ -207,5 +207,5 @@ if (!(total.caba > conMuni && comparacion[3][1] > comparacion[3][2] && comparaci
   .firmeza { max-width: 52rem; }
   .firmeza th { width: 38%; }
   .firmeza th span { display: block; font-weight: 400; color: var(--tinta-2); }
-  .propia > * { background: var(--hundido); font-weight: 750; }
+  #ejemplo .esta > * { background: var(--panel); }
 </style>

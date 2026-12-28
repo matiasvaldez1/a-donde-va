@@ -84,6 +84,12 @@ button:hover, .boton:hover, select:hover { border-color: var(--tinta); }
 .elegir { display: grid; gap: 0.25rem; min-width: 0; }
 .elegir > span { font-size: 0.875rem; font-weight: 650; }
 .elegir select { width: 100%; font-weight: 600; }
+/* Safari dibuja a su manera las listas y las barras, y achica las listas: por eso van dibujadas acá */
+select {
+  appearance: none; padding-right: 2.4rem; text-overflow: ellipsis;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-size: 0.4rem 0.4rem; background-position: right 1.35rem center, right 0.95rem center; background-repeat: no-repeat;
+}
 .redondo { width: 2.75rem; padding: 0; justify-content: center; border-radius: 50%; flex: none; }
 .redondo path { fill: currentColor; }
 .barra-control + * { margin-top: 1.5rem; }
@@ -97,7 +103,13 @@ button:hover, .boton:hover, select:hover { border-color: var(--tinta); }
 .pestanas input:focus-visible + span, .fichitas input:focus-visible + span { outline: 3px solid var(--r1); outline-offset: 2px; }
 .anio { display: flex; align-items: center; gap: 0.75rem; flex: 0 1 20rem; }
 .anio label { flex: 1; min-width: 0; display: grid; }
-.anio input { width: 100%; height: 2.75rem; margin: 0; accent-color: var(--acento); }
+.anio input {
+  appearance: none; width: 100%; height: 2.75rem; margin: 0; cursor: pointer;
+  background: linear-gradient(to right, var(--acento) var(--v), var(--linea) var(--v)) center / 100% 0.45rem no-repeat;
+}
+.anio input::-webkit-slider-thumb { appearance: none; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--acento); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--acento); }
+.anio input::-moz-range-thumb { box-sizing: border-box; width: 1.4rem; height: 1.4rem; border-radius: 50%; background: var(--acento); border: 3px solid var(--panel); box-shadow: 0 0 0 1.5px var(--acento); }
+.anio input::-moz-range-track { background: none; }
 .anio output { font: 800 1.6rem/1 var(--vial); font-variant-numeric: tabular-nums; min-width: 4ch; }
 .fichitas, .fichitas > div { display: flex; flex-wrap: wrap; gap: 0.4rem; min-width: 0; }
 .fichitas legend { font-size: 0.875rem; font-weight: 650; margin-bottom: 0.4rem; }
@@ -262,6 +274,9 @@ details > summary { cursor: pointer; padding-block: 0.75rem; font-weight: 600; }
 .desborde { overflow-x: auto; }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th, td { text-align: left; padding: 0.5rem 0.75rem 0.5rem 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+tr.esta > * { background: var(--hundido); font-weight: 750; }
+.una-por-una table + p { margin-top: 0.75rem; }
+.veredicto tr.esta > * { background: var(--panel); }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 @media (max-width: 56rem) {

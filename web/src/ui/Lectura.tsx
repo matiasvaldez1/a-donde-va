@@ -1,4 +1,4 @@
-import { decimal } from "../lib/formato";
+import { decimal, pesos } from "../lib/formato";
 import { leerCruce, type Condicion, type Cruce, type Tema } from "../lib/temas";
 import type { Jurisdiccion } from "../lib/tipos";
 import { Segun } from "./Fuente";
@@ -20,9 +20,21 @@ export function Lectura({ fila, tema }: { fila: Cruce; tema: Tema }) {
   );
 }
 
-export function Parecidas({ fila, js }: { fila: Cruce; js: Jurisdiccion[] }) {
+export function Parecidas({ fila, filas, tema, js }: { fila: Cruce; filas: Cruce[]; tema: Tema; js: Jurisdiccion[] }) {
   const corto = (id: string) => js.find((x) => x.id === id)!.corto;
-  return <p class="chico"><strong>Sus parecidas:</strong> {fila.parecidas.map(corto).join(", ")}. Son las cinco con una proporción más cercana de gente sin obra social ni prepaga ({decimal(fila.sinCobertura)}% en {corto(fila.j)}).</p>;
+  const grupo = [fila, ...fila.parecidas.map((id) => filas.find((f) => f.j === id)!)].sort((a, b) => a.gasto - b.gasto);
+  return (
+    <>
+      <p class="chico"><strong>Sus parecidas:</strong> {fila.parecidas.map(corto).join(", ")}. Son las cinco con una proporción más cercana de gente sin obra social ni prepaga ({decimal(fila.sinCobertura)}% en {corto(fila.j)}).</p>
+      <details class="chico una-por-una"><summary>Verlas una por una</summary>
+        <table>
+          <thead><tr><th>De menor a mayor gasto</th><th class="n">Gasto</th><th class="n">Resultado</th></tr></thead>
+          <tbody>{grupo.map((f) => <tr key={f.j} class={f === fila ? "esta" : undefined}><th>{corto(f.j)}</th><td class="n">{pesos(f.gasto)}</td><td class="n">{tema.valor(f.resultado!)}</td></tr>)}</tbody>
+        </table>
+        <p>Gasto {tema.gasto}. Resultado: {tema.corta}. El valor del medio resume a las cinco, pero entre ellas puede haber mucha diferencia.</p>
+      </details>
+    </>
+  );
 }
 
 export function Anillos({ condiciones, j }: { condiciones: Condicion[]; j: string }) {

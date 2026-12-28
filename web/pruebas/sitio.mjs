@@ -276,6 +276,19 @@ await prueba("en las tasas de muertes, arriba es mejor", async (pag) => {
   await pag.locator('.provincia[data-j="corrientes"]').dispatchEvent("click");
   assert.equal(await pag.inputValue("#provincia"), "corrientes");
 });
+await prueba("las cinco parecidas se ven una por una con las cifras del archivo", async (pag) => {
+  const [c, ...fs] = readFileSync("../datos/procesados/cruces.csv", "utf8").trimEnd().split("\n").map((l) => l.split(","));
+  const cr = fs.map((f) => Object.fromEntries(c.map((k, i) => [k, f[i]])));
+  for (const [t, j] of [["educacion", "jujuy"], ["salud", "neuquen"], ["seguridad", "caba"]]) {
+    await pag.goto(`${raiz}/resultados/?t=${t}&j=${j}`);
+    await listo(pag);
+    await pag.click(".una-por-una summary");
+    const yo = cr.find((f) => f.tema === t && f.jurisdiccion === j);
+    const esperado = [j, ...yo.parecidas.split(" ")].map((x) => cr.find((f) => f.tema === t && f.jurisdiccion === x)).sort((a, b) => a.gasto - b.gasto).map((f) => pesos(f.gasto));
+    assert.deepEqual(await pag.$$eval(".una-por-una tbody tr td:nth-child(2)", (x) => x.map((e) => e.textContent)), esperado, `${t} ${j}`);
+    assert.equal(await pag.textContent(".una-por-una .esta td"), pesos(yo.gasto));
+  }
+});
 await prueba("los veredictos no se contradicen con sus cifras", async (pag) => {
   for (const f of cruces.filter((c) => c[3])) {
     await pag.goto(`${raiz}/provincia/${f[1]}/`);

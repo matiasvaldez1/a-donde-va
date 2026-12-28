@@ -44,7 +44,7 @@ export function Anio({ anios, valor, alCambiar }: { anios: number[]; valor: numb
         <svg viewBox="0 0 20 20" width="18" aria-hidden="true">{anda ? <path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z" /> : <path d="M6 3.5v13l10.5-6.5z" />}</svg>
       </button>
       <label><span class="oculto">Año</span>
-        <input id="anio" type="range" min={anios[0]} max={ultimo} step={1} value={valor}
+        <input id="anio" type="range" min={anios[0]} max={ultimo} step={1} value={valor} style={{ "--v": `${(100 * (valor - anios[0])) / (ultimo - anios[0])}%` }}
           onInput={(e) => { setAnda(false); alCambiar(Number(e.currentTarget.value)); }} />
       </label>
       <output for="anio">{valor}</output>

@@ -54,7 +54,7 @@ export default function Resultados({ js, cruces, condiciones, base }: Props) {
           <div class="veredicto" aria-live="polite">
             <h3>{de(j).nombre}</h3>
             <Lectura fila={fila} tema={tema} />
-            {fila.resultado !== null && <Parecidas fila={fila} js={js} />}
+            {fila.resultado !== null && <Parecidas key={tid + j} fila={fila} filas={filas} tema={tema} js={js} />}
             <p><a href={`${base}/provincia/${j}/`}>Ver en qué gasta {de(j).corto}</a></p>
           </div>
         </div>
