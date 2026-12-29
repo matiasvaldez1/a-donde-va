@@ -5,10 +5,11 @@ export type Medida = (typeof MEDIDAS)[number];
 export type Serie = Record<Medida, (number | null)[]> & { estado: Estado[] };
 export interface Aviso { jurisdiccion: string; anio: number; planilla: string; efecto: string; cita: string; url: string }
 export interface Jurisdiccion { id: string; nombre: string; corto: string; sigla: string }
-export interface Paquete {
+/** C: qué campos de cada serie viajan. Cada página manda solo los que muestra. */
+export interface Paquete<C extends keyof Serie = keyof Serie> {
   anios: number[];
   jurisdicciones: Jurisdiccion[];
-  series: Record<string, Record<string, Serie>>;
+  series: Record<string, Record<string, Pick<Serie, C>>>;
   avisos: Aviso[];
 }
 

@@ -97,6 +97,12 @@ export const frente = (): Frente => Object.fromEntries(RUBROS.map((r) => [r.id, 
   Object.entries(series[r.id]).map(([j, s]) => [j, anios.map((a, i) => (poblacion.has(`${j}/${a}`) ? s.habitante[i] : redondo(s.cada100[i], 2)))]),
 )]));
 
+/** El paquete con solo algunos campos de cada serie. */
+export function liviano<C extends keyof Serie>(p: Paquete, campos: C[]): Paquete<C> {
+  const elegir = (s: Serie) => Object.fromEntries(campos.map((c) => [c, s[c]])) as Pick<Serie, C>;
+  return { ...p, series: Object.fromEntries(Object.entries(p.series).map(([r, porJ]) => [r, Object.fromEntries(Object.entries(porJ).map(([j, s]) => [j, elegir(s)]))])) };
+}
+
 /** Posición del último año con datos de gasto. */
 export function ultimoAnio(jid: string) {
   const v = series.total[jid].total;

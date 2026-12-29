@@ -1,9 +1,9 @@
 import type { Rubro } from "../lib/rubros";
-import type { Jurisdiccion, Medida, Paquete } from "../lib/tipos";
+import type { Jurisdiccion, Paquete } from "../lib/tipos";
 import { useAncho, useAnimados } from "./ganchos";
 
 export type Lugar = Jurisdiccion & { trazo: number };
-interface Props { p: Paquete; js: Lugar[]; rubros: Rubro[]; i: number; medida: Medida; formato: (v: number) => string; activo: string | null; alElegir: (r: string) => void }
+interface Props { p: Paquete<"habitante" | "cada100">; js: Lugar[]; rubros: Rubro[]; i: number; medida: "habitante" | "cada100"; formato: (v: number) => string; activo: string | null; alElegir: (r: string) => void }
 
 /** Una fila por rubro con las provincias sobre la misma escala: la distancia entre placas es la diferencia. */
 export default function Puntos({ p, js, rubros, i, medida, formato, activo, alElegir }: Props) {

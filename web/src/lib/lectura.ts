@@ -4,7 +4,7 @@ import { totalDe } from "./rubros";
 import type { Jurisdiccion, Paquete } from "./tipos";
 
 /** Frases que resumen una comparación. Solo describen gasto: no dicen quién gestiona mejor. */
-export function leerComparacion(p: Paquete, js: Jurisdiccion[], grupo: Grupo, i: number): string[] {
+export function leerComparacion(p: Paquete<"habitante" | "cada100">, js: Jurisdiccion[], grupo: Grupo, i: number): string[] {
   const total = totalDe(grupo).id;
   const con = js.filter((j) => p.series[total][j.id].cada100[i] !== null);
   if (con.length < 2) return [];

@@ -14,14 +14,14 @@ const MAPA = [TOTAL_GASTO, ...DESTINO.rubros.filter((r) => r.id !== "otros_gasto
 const PRIMEROS = 5;
 
 /** p trae dos años: el último y el anterior, por si a una provincia le falta el último. */
-export default function Inicio({ p, base }: { p: Paquete; base: string }) {
+export default function Inicio({ p, base }: { p: Omit<Paquete<"habitante" | "cada100">, "avisos">; base: string }) {
   const [j, ponerJ] = useState("buenos-aires");
   const setJ = (id: string) => { ponerJ(id); recordar(id); };
   useLayoutEffect(() => { const id = recordada(p.jurisdicciones); if (id) ponerJ(id); }, []);
   const [rubro, setRubro] = useState("total");
   const [todos, setTodos] = useState(false);
   const u = p.anios.length - 1;
-  const i = p.series.total[j].total[u] === null ? u - 1 : u;
+  const i = p.series.total[j].cada100[u] === null ? u - 1 : u;
   const js = p.jurisdicciones;
   const yo = js.find((x) => x.id === j)!;
   const r = MAPA.find((x) => x.id === rubro)!;

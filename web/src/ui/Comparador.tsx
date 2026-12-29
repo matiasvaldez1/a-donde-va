@@ -10,14 +10,16 @@ import Lineas from "./Lineas";
 import Puntos, { type Lugar } from "./Puntos";
 import Torta from "./Torta";
 
+type Datos = Paquete<"habitante" | "cada100" | "real" | "estado">;
+
 export default function Comparador({ base }: { base: string }) {
-  const [p, fallo] = useDatos<Paquete>(`${base}/datos/paquete.json`);
+  const [p, fallo] = useDatos<Datos>(`${base}/datos/paquete.json`);
   if (!p) return <p class="cargando panel">{fallo ? "No se pudieron cargar los datos. Revisá tu conexión y recargá la página." : "Cargando el comparador…"}</p>;
   return <Tablero p={p} base={base} />;
 }
 
 /** Un valor desconocido en el link se ignora y queda el predeterminado. */
-function leerLink(p: Paquete) {
+function leerLink(p: Datos) {
   const q = new URLSearchParams(location.search);
   const validas = new Set(p.jurisdicciones.map((j) => j.id));
   const pedidas = [...new Set((q.get("j") ?? "").split(","))].filter((j) => validas.has(j)).slice(0, 4);
@@ -33,7 +35,7 @@ function leerLink(p: Paquete) {
   };
 }
 
-function Tablero({ p, base }: { p: Paquete; base: string }) {
+function Tablero({ p, base }: { p: Datos; base: string }) {
   const inicial = useMemo(() => leerLink(p), []);
   const [jids, setJids] = useState(inicial.jids);
   const [gid, setGid] = useState(inicial.gid);
@@ -58,7 +60,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
   const elegir = (r: string) => setRid(r === rid ? null : r);
   const activo = RUBROS.find((r) => r.id === (rid ?? total.id))!;
   const planilla = activo.planilla === "funcion" ? "serie_funcion" : "serie_economica";
-  const faltan = js.filter((j) => p.series.total[j.id].total[i] === null);
+  const faltan = js.filter((j) => p.series.total[j.id].cada100[i] === null);
   const frases = leerComparacion(p, js, grupo, i);
   const foco = grupo.rubros.find((r) => r.id === (resaltado ?? rid));
 
@@ -105,7 +107,7 @@ function Tablero({ p, base }: { p: Paquete; base: string }) {
               <figure key={j.trazo}>
                 <Torta rubros={grupo.rubros} valores={grupo.rubros.map((r) => s(r.id).cada100[i])} activo={rid} resaltado={resaltado} alResaltar={setResaltado} alElegir={elegir}
                   descripcion={`${j.corto}: reparto de cada $100 en ${anio}. Los valores están en el gráfico de abajo.`}>
-                  {s(total.id).total[i] === null ? <><b>Sin dato</b><span>{anio}</span></>
+                  {s(total.id).cada100[i] === null ? <><b>Sin dato</b><span>{anio}</span></>
                     : foco ? <><b>{cada100(s(foco.id).cada100[i]!)}</b><span>{foco.corto}</span></>
                     : hayPob ? <><b class="largo">{pesos(s(total.id).habitante[i]!)}</b><span>por habitante</span></>
                     : <><b>$100</b><span>Tocá un color</span></>}
