@@ -58,7 +58,7 @@ export default function Dispersion({ filas, js, tema, eje, elegida, alElegir }: 
           <g key={v}><line x1={M.izq} x2={ancho - M.der} y1={y(v)} y2={y(v)} stroke="var(--linea)" /><text x={M.izq - 8} y={y(v) + 4} text-anchor="end">{tema.masEsMejor ? `${v}%` : v}</text></g>
         ))}
         {marcasX.map((v) => <text key={v} x={x(v)} y={alto - 24} text-anchor={v ? "middle" : "start"}>{cortoX(v)}</text>)}
-        <text x={ancho - M.der} y={alto - 5} text-anchor="end" class="fuerte">{eje === "gasto" ? `Gasta más ${tema.gasto} →` : "Más gente sin cobertura médica →"}</text>
+        <text x={ancho - M.der} y={alto - 5} text-anchor="end" class="fuerte">{eje === "gasto" ? `Gasta más ${tema.gasto}` : "Más gente sin cobertura médica"} <tspan class="flecha">→</tspan></text>
         <text x={M.izq} y={14} class="fuerte">↑ Mejores resultados</text>
         {yo && eje === "gasto" && <g class="cruz">
           <line x1={x(yo.gastoParecidas)} x2={x(yo.gastoParecidas)} y1={M.sup} y2={alto - M.inf} />

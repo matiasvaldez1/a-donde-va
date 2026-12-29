@@ -233,6 +233,8 @@ details > summary { cursor: pointer; padding-block: 0.75rem; font-weight: 600; }
 .grafico > svg { display: block; width: 100%; overflow: visible; }
 .grafico text { fill: var(--tinta-2); font: 0.8rem var(--letra); font-variant-numeric: tabular-nums; }
 .grafico text.fuerte { fill: var(--tinta); font-weight: 750; }
+/* Esta flecha no está en el archivo latino de la letra: pedirla baja otros 17 KB */
+.flecha { font-family: system-ui, sans-serif; }
 .lectura { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; margin-top: 0.75rem; min-height: 1.6rem; max-width: none; font-weight: 650; font-variant-numeric: tabular-nums; }
 .lectura span { display: inline-flex; gap: 0.45rem; align-items: center; }
 .lectura small { font-weight: 400; color: var(--tinta-2); }
