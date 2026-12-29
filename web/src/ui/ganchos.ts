@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import type { Paquete } from "../lib/tipos";
 
 /** Anima una lista de números hacia su nuevo valor. Respeta la preferencia de menos movimiento. */
 export function useAnimados(meta: number[], ms = 450) {
@@ -51,13 +50,13 @@ export function useAncho(inicial = 640) {
   return [ref, ancho] as const;
 }
 
-export function usePaquete(url: string, inicial: Paquete | null) {
-  const [p, setP] = useState(inicial);
-  const [estado, setEstado] = useState<"cargando" | "listo" | "error">("cargando");
+export function useDatos<T>(url: string) {
+  const [datos, setDatos] = useState<T | null>(null);
+  const [fallo, setFallo] = useState(false);
   useEffect(() => {
     fetch(url).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
-      .then((d: Paquete) => { setP(d); setEstado("listo"); })
-      .catch(() => setEstado("error"));
+      .then(setDatos)
+      .catch(() => setFallo(true));
   }, []);
-  return [p, estado] as const;
+  return [datos, fallo] as const;
 }

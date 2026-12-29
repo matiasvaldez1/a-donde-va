@@ -4,15 +4,15 @@ import { leerComparacion } from "../lib/lectura";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
 import { saltos, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
-import { recordada, usePaquete } from "./ganchos";
+import { recordada, useDatos } from "./ganchos";
 import { Fuente, Segun } from "./Fuente";
 import Lineas from "./Lineas";
 import Puntos, { type Lugar } from "./Puntos";
 import Torta from "./Torta";
 
 export default function Comparador({ base }: { base: string }) {
-  const [p, carga] = usePaquete(`${base}/datos/paquete.json`, null);
-  if (!p) return <p class="cargando panel">{carga === "error" ? "No se pudieron cargar los datos. Revisá tu conexión y recargá la página." : "Cargando el comparador…"}</p>;
+  const [p, fallo] = useDatos<Paquete>(`${base}/datos/paquete.json`);
+  if (!p) return <p class="cargando panel">{fallo ? "No se pudieron cargar los datos. Revisá tu conexión y recargá la página." : "Cargando el comparador…"}</p>;
   return <Tablero p={p} base={base} />;
 }
 

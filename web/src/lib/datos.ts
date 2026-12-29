@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ARCHIVOS, type ArchivoId } from "./fuentes";
-import { SERIES } from "./rubros";
+import { RUBROS, SERIES } from "./rubros";
 import type { Condicion, Cruce, TemaId } from "./temas";
-import type { Aviso, Estado, Jurisdiccion, Medida, Paquete, Serie } from "./tipos";
+import type { Aviso, Estado, Frente, Jurisdiccion, Medida, Paquete, Serie } from "./tipos";
 
 const CARPETA = resolve(process.cwd(), "../datos");
 export const leerCsv = (nombre: string) => readFileSync(`${CARPETA}/procesados/${nombre}`, "utf8");
@@ -92,6 +92,10 @@ export function paquete({ jids, rubros, anios: soloAnios = anios }: Recorte = {}
     )])),
   };
 }
+
+export const frente = (): Frente => Object.fromEntries(RUBROS.map((r) => [r.id, Object.fromEntries(
+  Object.entries(series[r.id]).map(([j, s]) => [j, anios.map((a, i) => (poblacion.has(`${j}/${a}`) ? s.habitante[i] : redondo(s.cada100[i], 2)))]),
+)]));
 
 /** Posición del último año con datos de gasto. */
 export function ultimoAnio(jid: string) {

@@ -190,6 +190,22 @@ await prueba("la ficha aclara que CABA es municipio al compararla", async (pag) 
   await pag.selectOption("#contra", "caba");
   assert.ok((await pag.textContent(".dos")).includes("CABA también hace de municipio"));
 });
+await prueba("frente a las demás muestra las cifras del archivo", async (pag) => {
+  for (const [j, rubro, anio] of [["salta", "total", 2025], ["salta", "salud", 2023], ["la-pampa", "educacion_cultura", 2024], ["chubut", "seguridad", 2019]]) {
+    await ficha(pag, j);
+    await pag.waitForSelector("#contra");
+    if (rubro !== "total") await pag.click(`.lista [data-rubro="${rubro}"]`);
+    await irA(pag, anio);
+    const cifra = (x) => { const f = ind.get(`funcion/${rubro}/${x}/${anio}`); return anio < 2022 ? dos(f.de_cada_100) : pesos(f.por_habitante); };
+    const con = jids.filter((x) => ind.get(`funcion/${rubro}/${x}/${anio}`).de_cada_100 !== "");
+    assert.equal(await pag.locator(".bolita").count(), con.length, `${j} ${rubro} ${anio}`);
+    for (const c of con.filter((x) => x !== j)) {
+      await pag.selectOption("#contra", c);
+      const [propia, otra] = await pag.$$eval(".franja .lectura > span", (e) => e.map((x) => x.childNodes[1].textContent));
+      assert.deepEqual([propia, otra], [cifra(j), cifra(c)], `${j} ${c} ${rubro} ${anio}`);
+    }
+  }
+});
 await prueba("no se puede repetir una provincia", async (pag) => {
   await comparar(pag);
   assert.equal(await pag.$eval('#j1 option[value="caba"]', (o) => o.disabled), true);

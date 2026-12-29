@@ -1,20 +1,19 @@
 import { useEffect, useState } from "preact/hooks";
 import { cada100, contraste, decimal, escala, millones, numero, pesos } from "../lib/formato";
 import { GRUPOS, RUBROS, totalDe } from "../lib/rubros";
-import { saltos, type Paquete } from "../lib/tipos";
+import { saltos, type Frente, type Paquete } from "../lib/tipos";
 import { Anio, Atencion, Citas, Elegir, Pestanas, Vistas } from "./Controles";
 import Franja from "./Franja";
 import { Fuente, Segun } from "./Fuente";
-import { recordar, usePaquete } from "./ganchos";
+import { recordar, useDatos } from "./ganchos";
 import Lineas from "./Lineas";
 import Lista from "./Lista";
 import Torta from "./Torta";
 
-interface Props { propio: Paquete; jid: string; base: string; inicio: number; poblacion: Record<number, number> }
+interface Props { p: Paquete; jid: string; base: string; inicio: number; poblacion: Record<number, number> }
 
-export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
-  const [completo, carga] = usePaquete(`${base}/datos/paquete.json`, null);
-  const p = completo ?? propio;
+export default function Ficha({ p, jid, base, inicio, poblacion }: Props) {
+  const [frente, fallo] = useDatos<Frente>(`${base}/datos/frente.json`);
   const [i, setI] = useState(inicio);
   const [gid, setGid] = useState("destino");
   const [rid, setRid] = useState<string | null>(null);
@@ -45,7 +44,7 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
   const u = escala(Math.max(...s.real.map((v) => v ?? 0)));
   const bruscos = rid ? saltos(s.cada100, p.anios) : [];
   const mio = s[medida][i];
-  const suyo = completo?.series[activo.id][contra][medida][i] ?? null;
+  const suyo = frente?.[activo.id][contra][i] ?? null;
   const t = p.series.total[jid];
   const planilla = activo.planilla === "funcion" ? "serie_funcion" : "serie_economica";
 
@@ -95,12 +94,12 @@ export default function Ficha({ propio, jid, base, inicio, poblacion }: Props) {
         <section class="panel" aria-labelledby="frente">
           <h2 id="frente">{activo.nombre}: frente a las demás</h2>
           <p class="suave">{hayPob ? `Pesos por habitante en ${anio}.` : `De cada $100 en ${anio}.`} Cada punto es una provincia.</p>
-          {completo ? <>
-            <Franja js={js} valores={js.map((j) => completo.series[activo.id][j.id][medida][i])} propia={jid} contra={contra} alContra={setContra} formato={formato} titulo={activo.nombre} />
+          {frente ? <>
+            <Franja js={js} valores={js.map((j) => frente[activo.id][j.id][i])} propia={jid} contra={contra} alContra={setContra} formato={formato} titulo={activo.nombre} />
             <Elegir js={js.filter((j) => j.id !== jid)} valor={contra} alCambiar={setContra} etiqueta="Comparar con" id="contra" />
             {mio !== null && suyo !== null && mio > 0 && suyo > 0 && <p class="frase">{yo.corto} {grupo.verbo} <strong>{contraste(mio, suyo)}</strong> {otra.corto}{hayPob ? " por habitante" : " de cada $100"}.</p>}
             {(contra === "caba" || jid === "caba") && <p class="aviso"><Atencion /><span>CABA también hace de municipio, así que paga servicios que en las provincias no están en esta cuenta.</span></p>}
-          </> : <p class="cargando">{carga === "error" ? "No se pudieron cargar las demás provincias. Recargá la página." : "Cargando las demás provincias…"}</p>}
+          </> : <p class="cargando">{fallo ? "No se pudieron cargar las demás provincias. Recargá la página." : "Cargando las demás provincias…"}</p>}
           <Fuente ids={hayPob ? [planilla, "poblacion"] : [planilla]} propio />
         </section>
         <section class="panel" aria-labelledby="evolucion">

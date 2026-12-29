@@ -12,6 +12,9 @@ export interface Paquete {
   avisos: Aviso[];
 }
 
+/** Lo que la ficha necesita de las demás: por rubro y provincia, pesos por habitante, o de cada $100 si ese año no hay población. */
+export type Frente = Record<string, Record<string, (number | null)[]>>;
+
 /** Años en que el peso de un rubro se movió al menos $2 de cada $100 y se duplicó, cayó a la mitad o salió de cero. */
 export function saltos(cada100: (number | null)[], anios: number[]) {
   return anios.filter((_, i) => {

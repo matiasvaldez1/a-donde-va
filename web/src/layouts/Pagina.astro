@@ -2,8 +2,8 @@
 import "../styles/base.css";
 import { ARCHIVOS } from "../lib/fuentes";
 import { NOMBRE, REPO, ruta } from "../lib/sitio";
-interface Props { titulo?: string; descripcion: string; imagen?: string; conPaquete?: boolean }
-const { titulo, descripcion, imagen = "inicio", conPaquete = false } = Astro.props;
+interface Props { titulo?: string; descripcion: string; imagen?: string; datos?: "paquete" | "frente" }
+const { titulo, descripcion, imagen = "inicio", datos } = Astro.props;
 const completo = titulo ? `${titulo} · ${NOMBRE}` : `${NOMBRE} El gasto de cada provincia, en un mapa`;
 const url = new URL(Astro.url.pathname, Astro.site);
 const img = new URL(ruta(`/og/${imagen}.png`), Astro.site);
@@ -19,7 +19,7 @@ const enlaces = [["/comparar/", "Comparar"], ["/resultados/", "Resultados"], ["/
     <title>{completo}</title>
     <meta name="description" content={descripcion} />
     <link rel="canonical" href={url} />
-    {conPaquete && <link rel="preload" href={ruta("/datos/paquete.json")} as="fetch" crossorigin="anonymous" />}
+    {datos && <link rel="preload" href={ruta(`/datos/${datos}.json`)} as="fetch" crossorigin="anonymous" />}
     <link rel="icon" href={ruta("/icono.svg")} type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_AR" />
